@@ -34,8 +34,8 @@ function crearEstadoInicial() {
     {
       id: 1,
       codigo_nodo: 'ESP32-BIBLIO-01',
-      nombre_ubicacion: 'Biblioteca - Sala de estudio',
-      descripcion: 'Sala principal de estudio silencioso con sensor KY-037 y PIR HC-SR501.',
+      nombre_ubicacion: 'CID - Sala principal',
+      descripcion: 'Sala principal del Centro de Información y Documentación.',
       umbral_ruido_medio: 40,
       umbral_ruido_alto: 70,
       intervalo_envio_seg: 60,
@@ -84,7 +84,7 @@ function crearEstadoInicial() {
     const ondaLenta = Math.sin(seg / 1800);
     const ondaRapida = Math.cos(seg / 420);
 
-    // --- Nodo 1: Biblioteca - Sala de estudio ---
+    // --- Nodo 1: CID - Sala principal ---
     let prom1;
     let mov1;
     let picos1;
@@ -187,7 +187,7 @@ function crearEstadoInicial() {
       dispositivo_id: 1,
       lectura_id: lecturaAltaBiblio1 ? lecturaAltaBiblio1.id : null,
       tipo: 'RUIDO_ALTO_OCUPADO',
-      mensaje: `Nivel de ruido elevado (${lecturaAltaBiblio1 ? lecturaAltaBiblio1.ruido_maximo : 85}/100) detectado en Biblioteca - Sala de estudio con ocupación activa.`,
+      mensaje: `Nivel de ruido elevado (${lecturaAltaBiblio1 ? lecturaAltaBiblio1.ruido_maximo : 85}/100) detectado en CID - Sala principal con ocupación activa.`,
       atendida: false,
       creada_en: lecturaAltaBiblio1 ? lecturaAltaBiblio1.fecha_hora : new Date(ahoraMs - 3 * 3600 * 1000).toISOString(),
     },
@@ -212,9 +212,9 @@ function crearEstadoInicial() {
   ];
 
   return {
-    dispositivos,
-    lecturas,
-    alertas,
+    dispositivos: dispositivos.filter(d => d.id === 1),
+    lecturas: lecturas.filter(l => l.dispositivo_id === 1),
+    alertas: alertas.filter(a => a.dispositivo_id === 1),
     nextDispositivoId: 3,
     nextLecturaId,
     nextAlertaId: 4,
