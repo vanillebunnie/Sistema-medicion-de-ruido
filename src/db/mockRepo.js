@@ -213,8 +213,8 @@ function crearEstadoInicial() {
 
   return {
     dispositivos: dispositivos.filter(d => d.id === 1),
-    lecturas: lecturas.filter(l => l.dispositivo_id === 1),
-    alertas: alertas.filter(a => a.dispositivo_id === 1),
+    lecturas: process.env.MOCK_SEED_DATA === 'false' ? [] : lecturas.filter(l => l.dispositivo_id === 1),
+    alertas: process.env.MOCK_SEED_DATA === 'false' ? [] : alertas.filter(a => a.dispositivo_id === 1),
     nextDispositivoId: 3,
     nextLecturaId,
     nextAlertaId: 4,
