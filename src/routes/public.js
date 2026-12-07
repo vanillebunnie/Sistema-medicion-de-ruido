@@ -4,6 +4,7 @@ const express = require('express');
 const repo = require('../db');
 
 const router = express.Router();
+router.use('/eventos', require('./eventos').publico);
 
 function mapearEstadoRuidoPublico(nivelRuido) {
   switch (nivelRuido) {
