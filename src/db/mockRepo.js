@@ -548,7 +548,16 @@ async function atenderAlerta(id) {
   };
 }
 
+
+const eventosCID=[];
+let siguienteEvento=1;
+async function listarEventos(publicos=false){return eventosCID.filter(e=>!publicos||(e.estado==='publicado'&&Date.parse(e.fin)>Date.now())).sort((a,b)=>Date.parse(a.inicio)-Date.parse(b.inicio)||a.id-b.id).map(e=>({...e}));}
+async function crearEvento(e){const nuevo={...e,id:siguienteEvento++};eventosCID.push(nuevo);return {...nuevo};}
+async function actualizarEvento(id,e){const i=eventosCID.findIndex(x=>x.id===id);if(i<0)return null;eventosCID[i]={...e,id};return {...eventosCID[i]};}
+async function cancelarEvento(id){const e=eventosCID.find(x=>x.id===id);if(!e)return null;e.estado='cancelado';return {...e};}
+
 module.exports = {
+  listarEventos,crearEvento,actualizarEvento,cancelarEvento,
   obtenerDispositivos,
   obtenerDispositivoPorId,
   obtenerDispositivoPorCodigo,
