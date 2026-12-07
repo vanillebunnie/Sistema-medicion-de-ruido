@@ -138,7 +138,8 @@
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
-    return new Intl.DateTimeFormat('es-ES', {
+    return new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Cancun',
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -153,7 +154,8 @@
     if (!iso) return '--:--';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '--:--';
-    return new Intl.DateTimeFormat('es-ES', {
+    return new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Cancun',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -854,8 +856,8 @@
               <span class="cell-zone-main">${escaparHtml(l.codigo_nodo || '—')}</span>
               <span class="cell-zone-sub">${escaparHtml(l.nombre_ubicacion || '')}</span>
             </td>
-            <td class="mono">${formatearNumero(l.ruido_promedio, 2)}%</td>
-            <td class="mono">${l.ruido_maximo}%</td>
+            <td class="mono">${formatearNumero(l.ruido_promedio, 2)}/100</td>
+            <td class="mono">${l.ruido_maximo}/100</td>
             <td class="mono">${l.picos_ruido}</td>
             <td>
               <span class="pill ${l.movimiento ? 'pill--purple' : 'pill--ok'}">
@@ -898,7 +900,7 @@
   }
 
   async function sincronizarTodo({ silencioso = false } = {}) {
-    if (!estado.token || estado.sincronizando) return;
+    if (!estado.token || estado.sincronizando) return false;
     estado.sincronizando = true;
 
     try {
@@ -919,12 +921,15 @@
         cargarAlertas(),
       ]);
 
-      el.syncTime.textContent = `Última sync: ${formatearHoraCorta(new Date().toISOString())}`;
+      el.syncTime.textContent = `Última actualización: ${formatearHoraCorta(new Date().toISOString())}`;
+      return true;
     } catch (err) {
-      if (err instanceof AuthExpiredError) return;
+      if (err instanceof AuthExpiredError) return false;
+      el.syncTime.textContent = 'No se pudo actualizar';
       if (!silencioso) {
         mostrarToast(err.message || 'Error al actualizar los datos del panel.', 'error');
       }
+      return false;
     } finally {
       estado.sincronizando = false;
     }
@@ -1092,9 +1097,9 @@
   // Botón de actualización manual
   el.btnRefresh.addEventListener('click', async () => {
     el.btnRefresh.disabled = true;
-    await sincronizarTodo({ silencioso: false });
+    const actualizado = await sincronizarTodo({ silencioso: false });
     el.btnRefresh.disabled = false;
-    if (estado.token) {
+    if (estado.token && actualizado) {
       mostrarToast('Datos sincronizados.', 'info');
     }
   });
