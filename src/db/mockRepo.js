@@ -63,6 +63,9 @@ function crearEstadoInicial() {
     },
   ];
 
+  // Sin datos ficticios por defecto: acepta lecturas del ESP32 en memoria.
+  if (process.env.MOCK_SEED_DATA !== 'true') return { dispositivos: [dispositivos[0]], lecturas: [], alertas: [], nextDispositivoId: 3, nextLecturaId: 1, nextAlertaId: 1 };
+
   const lecturas = [];
   let nextLecturaId = 1;
 
