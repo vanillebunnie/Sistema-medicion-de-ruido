@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-theme-app="admin">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Panel de administración técnica IoT para monitoreo de ruido ambiental (KY-037) y ocupación PIR (HC-SR501) con ESP32.">
-  <title>Panel de Administración IoT — Monitor de Ruido</title>
+  <meta name="description" content="Panel de administración técnica IoT para monitoreo de ruido ambiental (KY-037) y detecciones de movimiento (HC-SR501) con ESP32.">
+  <title>Administración del CID · UPB</title>
+  <script src="/js/theme.js?v=4"></script>
+  <link rel="stylesheet" href="/css/cid-theme.css?v=4">
   <link rel="stylesheet" href="/css/admin.css">
 </head>
 <body>
@@ -12,6 +14,7 @@
        PANTALLA DE ACCESO (LOGIN INTEGRADO)
        ====================================================================== -->
   <main id="login-view" class="login-view">
+    <header class="cid-header login-header"><div class="cid-bar"><div class="cid-brand"><img class="upb-emblem" src="/upb-emblem.svg?v=3" alt="Emblema de la UPB"><div><strong>Administración del CID</strong><small>Universidad Politécnica de Bacalar</small></div></div><button class="theme-button" data-theme-toggle type="button"></button></div></header>
     <section class="login-card" aria-labelledby="login-title">
       <div class="login-brand">
         <div class="login-icon" aria-hidden="true">
@@ -21,8 +24,8 @@
           </svg>
         </div>
         <div>
-          <h1 id="login-title" class="login-title">Panel de Administración IoT</h1>
-          <p class="login-subtitle">Monitor de Ruido Ambiental y Ocupación</p>
+          <h1 id="login-title" class="login-title">Iniciar sesión</h1>
+          <p class="login-subtitle">Centro de Información y Documentación</p>
         </div>
       </div>
 
@@ -59,7 +62,7 @@
       </form>
 
       <div class="login-footer">
-        <a href="/" class="text-link">← Volver a la Vista de Usuario</a>
+        <a href="/" class="text-link">← Volver a la vista de usuario</a>
       </div>
     </section>
   </main>
@@ -71,39 +74,21 @@
     <!-- Encabezado técnico y barra de estado -->
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="topbar-title-block">
-          <div class="topbar-logo" aria-hidden="true">IoT</div>
-          <div>
-            <h1 class="topbar-title">Panel de Administración IoT — Monitor de Ruido</h1>
-            <div class="topbar-status-row">
-              <span id="db-mode-badge" class="mode-badge mode-badge--neutral">Modo: —</span>
-              <span id="sync-time" class="sync-time">Sincronizando…</span>
-              <span id="admin-user-label" class="admin-user-pill"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="topbar-controls">
-          <label class="node-selector-wrap" for="global-node-select">
-            <span class="node-selector-label">Nodo activo</span>
-            <select id="global-node-select" class="node-select" aria-label="Seleccionar nodo activo"></select>
-          </label>
-
-          <div class="topbar-actions">
-            <button id="btn-refresh" type="button" class="btn btn--ghost" title="Actualizar datos ahora">
-              Actualizar
-            </button>
-            <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
-              Vista Usuario ↗
-            </a>
-            <button id="btn-logout" type="button" class="btn btn--danger-soft">
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Navegación principal por pestañas -->
+  <div class="topbar-primary">
+    <div class="topbar-title-block"><img class="upb-emblem" src="/upb-emblem.svg?v=3" alt="Emblema de la UPB"><div><h1 class="topbar-title">Administración del CID</h1><p class="institution-name">Universidad Politécnica de Bacalar</p></div></div>
+    <div class="topbar-actions">
+      <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost public-link" title="Abrir vista de usuario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6L9 15"/><path d="M19 13v6H5V5h6"/></svg><span>Vista de usuario</span></a>
+      <button class="theme-button" type="button" data-theme-toggle></button>
+      <button id="btn-refresh" type="button" class="btn btn--ghost icon-button" aria-label="Actualizar datos" title="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 12M4 12l2.3 6a7 7 0 0 0 11.6-1"/></svg></button>
+      <button id="btn-logout" type="button" class="btn btn--danger-soft logout-button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h8v18h-8"/></svg><span>Cerrar sesión</span></button>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <div class="topbar-status-row"><span id="db-mode-badge" class="mode-badge mode-badge--neutral">Modo: —</span><span id="sync-time" class="sync-time">Sincronizando…</span><span id="admin-user-label" class="admin-user-pill"></span></div>
+    <label class="node-selector-wrap" for="global-node-select"><span class="node-selector-label">Dispositivo</span><select id="global-node-select" class="node-select" aria-label="Seleccionar dispositivo"></select></label>
+  </div>
+</div>
+<!-- Navegación principal por pestañas -->
       <nav class="admin-nav" aria-label="Secciones del panel administrativo">
         <div class="admin-nav-inner" role="tablist">
           <button
@@ -114,7 +99,7 @@
             aria-selected="true"
             aria-controls="panel-monitoreo"
           >
-            Monitoreo y Gráficas
+            Resumen
           </button>
           <button
             type="button"
@@ -124,7 +109,7 @@
             aria-selected="false"
             aria-controls="panel-dispositivos"
           >
-            Dispositivos y Calibración
+            Dispositivos
           </button>
           <button
             type="button"
@@ -145,9 +130,11 @@
             aria-selected="false"
             aria-controls="panel-lecturas"
           >
-            Lecturas Crudas
+            Historial
           </button>
-        </div>
+        <button type="button" role="tab" class="nav-tab" data-tab="eventos" aria-selected="false" aria-controls="panel-eventos">Eventos</button>
+        <button type="button" role="tab" class="nav-tab" data-tab="cuenta" aria-selected="false" aria-controls="panel-cuenta">Mi cuenta</button>
+</div>
       </nav>
     </header>
 
@@ -180,8 +167,8 @@
         <section class="panel-block" aria-labelledby="heading-nodos-vivo">
           <div class="block-header">
             <div>
-              <h2 id="heading-nodos-vivo" class="block-title">Estado técnico en vivo por nodo</h2>
-              <p class="block-subtitle">Haz clic en cualquier tarjeta para seleccionarlo en las gráficas y la tabla de lecturas.</p>
+              <h2 id="heading-nodos-vivo" class="block-title">Estado de los dispositivos</h2>
+              <p class="block-subtitle">Selecciona un dispositivo para consultar sus mediciones.</p>
             </div>
           </div>
           <div id="live-nodes-grid" class="nodes-grid"></div>
@@ -193,7 +180,7 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Últimas 24 horas (por hora)</h2>
-                <p id="chart-24h-subtitle" class="card-subtitle">Ruido promedio, pico máximo y % de ocupación PIR.</p>
+                <p id="chart-24h-subtitle" class="card-subtitle">Ruido promedio, pico máximo y % de detecciones de movimiento.</p>
               </div>
               <span id="chart-24h-tag" class="mono-tag">—</span>
             </div>
@@ -227,7 +214,7 @@
           <div class="card-header">
             <div>
               <h2 id="heading-simulador" class="card-title">Simulador de lecturas en vivo (sin ESP32 físico)</h2>
-              <p class="card-subtitle">Inyecta una telemetría aleatoria o personalizada para validar alertas, gráficas y la Vista de Usuario al instante.</p>
+              <p class="card-subtitle">Inyecta una telemetría aleatoria o personalizada para validar alertas, gráficas y la vista de usuario al instante.</p>
             </div>
             <button id="btn-sim-random" type="button" class="btn btn--secondary">
               Enviar aleatoria realista
@@ -257,10 +244,10 @@
               </div>
 
               <div class="field-group">
-                <label for="sim-movimiento">Sensor PIR (ocupación)</label>
+                <label for="sim-movimiento">Sensor PIR (movimiento)</label>
                 <select id="sim-movimiento" name="movimiento">
-                  <option value="true">Ocupado (true)</option>
-                  <option value="false">Vacío (false)</option>
+                  <option value="true">Movimiento detectado</option>
+                  <option value="false">Sin movimiento detectado</option>
                 </select>
               </div>
 
@@ -317,8 +304,8 @@
               <input id="cfg-id" type="hidden">
 
               <!-- 1. Identificación -->
-              <fieldset class="config-section">
-                <legend>1. Identificación</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-1">
+                <h3 id="config-group-1" class="config-section-title">1. Identificación</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-ubicacion">Ubicación (<code>nombre_ubicacion</code>)</label>
@@ -339,11 +326,11 @@
                   <label for="cfg-descripcion">Descripción (<code>descripcion</code>)</label>
                   <textarea id="cfg-descripcion" name="descripcion" rows="2" placeholder="Descripción del espacio o ubicación física del nodo"></textarea>
                 </div>
-              </fieldset>
+              </div>
 
               <!-- 2. Tiempos de medición del ESP32 -->
-              <fieldset class="config-section">
-                <legend>2. Tiempos de medición del ESP32</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-2">
+                <h3 id="config-group-2" class="config-section-title">2. Tiempos de medición del ESP32</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-intervalo">Intervalo de envío (<code>intervalo_envio_seg</code>)</label>
@@ -357,11 +344,11 @@
                     <small class="field-help">Rango válido: 20 a 500 milisegundos.</small>
                   </div>
                 </div>
-              </fieldset>
+              </div>
 
               <!-- 3. Umbrales de alerta -->
-              <fieldset class="config-section">
-                <legend>3. Umbrales de alerta (escala 0–100%)</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-3">
+                <h3 id="config-group-3" class="config-section-title">3. Umbrales de alerta (escala 0–100)</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-umbral-medio">Umbral ruido medio (<code>umbral_ruido_medio</code>)</label>
@@ -375,11 +362,11 @@
                     <small class="field-help">Debe ser estrictamente mayor que el umbral medio.</small>
                   </div>
                 </div>
-              </fieldset>
+              </div>
 
               <!-- 4. Calibración del micrófono KY-037 (ADC) -->
-              <fieldset class="config-section">
-                <legend>4. Calibración del micrófono KY-037 (ADC 12-bit)</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-4">
+                <h3 id="config-group-4" class="config-section-title">4. Calibración del micrófono KY-037 (ADC 12-bit)</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-pico-base">Pico silencio base (<code>pico_silencio_base</code>)</label>
@@ -393,7 +380,7 @@
                     <small class="field-help">Amplitud máxima de referencia (mayor que silencio base).</small>
                   </div>
                 </div>
-              </fieldset>
+              </div>
 
               <div class="form-actions">
                 <button id="btn-config-reset" type="button" class="btn btn--secondary">
@@ -457,7 +444,7 @@
         <article class="surface-card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Lecturas crudas recientes (últimas 50)</h2>
+              <h2 class="card-title">Lecturas recientes (últimas 50)</h2>
               <p id="readings-subtitle" class="card-subtitle">Historial exacto de telemetría recibida del nodo seleccionado.</p>
             </div>
             <span id="readings-count-tag" class="mono-tag">0 registros</span>
@@ -484,7 +471,29 @@
             No existen lecturas registradas para el nodo seleccionado.
           </div>
         </article>
-      </section>
+      </section><section id="panel-eventos" class="tab-panel" role="tabpanel" aria-label="Eventos" hidden>
+<section class="surface-card"><div class="card-header"><div><h2 class="card-title">Eventos del CID</h2><p class="card-subtitle">Organiza las actividades y comunica a los estudiantes cómo podrían afectar su visita.</p></div><button id="event-new" class="btn btn--primary" type="button">Registrar evento</button></div>
+<p id="event-list-status" role="status" class="card-subtitle"></p><div id="event-list" class="event-list"></div></section>
+<section id="event-editor" class="surface-card" hidden><h2 id="event-editor-title" class="card-title">Registrar evento</h2><p class="card-subtitle">Las fechas y horas corresponden a Quintana Roo.</p>
+<form id="event-form" class="account-form event-form"><div class="field-group"><label for="event-title">Nombre del evento</label><input id="event-title" type="text" required maxlength="120"></div>
+<div class="form-grid form-grid--2"><div class="field-group"><label for="event-start">Inicio</label><input id="event-start" type="datetime-local" required></div><div class="field-group"><label for="event-end">Término</label><input id="event-end" type="datetime-local" required></div>
+<div class="field-group"><label for="event-place">Espacio</label><select id="event-place"><option>Sala principal</option><option>Cubículo 1</option><option>Cubículo 2</option><option>Todo el CID</option></select></div>
+<div class="field-group"><label for="event-impact">Impacto sonoro esperado</label><select id="event-impact"><option>Bajo</option><option>Moderado</option><option>Alto</option><option selected>Desconocido</option></select></div>
+<div class="field-group"><label for="event-access">Acceso durante el evento</label><select id="event-access"><option>Sin restricciones</option><option>Acceso parcial</option><option>Reservado para el evento</option></select></div>
+<div class="field-group"><label for="event-state">Estado de publicación</label><select id="event-state"><option value="borrador">Borrador</option><option value="publicado">Publicado</option><option value="cancelado">Cancelado</option></select></div></div>
+<div class="field-group"><label for="event-description">Información adicional (opcional)</label><textarea id="event-description" maxlength="1000" rows="3"></textarea></div>
+<p class="inline-alert inline-alert--danger" id="event-error" role="alert" hidden></p><div class="form-actions"><button type="button" id="event-close" class="btn btn--secondary">Descartar</button><button type="submit" id="event-save" class="btn btn--primary">Guardar evento</button></div></form></section>
+</section>
+<section id="panel-cuenta" class="tab-panel" role="tabpanel" hidden>
+  <section class="surface-card account-card"><h2 class="card-title">Credenciales de acceso</h2><p class="card-subtitle">Modifica tu usuario o contraseña. Al guardar, se cerrarán las sesiones anteriores.</p>
+  <form id="account-form" class="account-form">
+    <div class="field-group"><label for="account-user">Usuario</label><input id="account-user" type="text" autocomplete="username" minlength="3" maxlength="64" required></div>
+    <div class="field-group"><label for="account-current">Contraseña actual</label><input id="account-current" type="password" autocomplete="current-password" required maxlength="1024"></div>
+    <div class="field-group"><label for="account-new">Nueva contraseña (opcional)</label><input id="account-new" type="password" autocomplete="new-password" minlength="12" maxlength="128"><p class="field-help">Usa al menos 12 caracteres. Déjala vacía si solo quieres cambiar el usuario.</p></div>
+    <div class="field-group"><label for="account-confirm">Confirmar nueva contraseña</label><input id="account-confirm" type="password" autocomplete="new-password" maxlength="128"></div>
+    <p id="account-error" class="inline-alert inline-alert--danger" role="alert" hidden></p>
+    <div><button id="account-save" type="submit" class="btn btn--primary">Guardar cambios</button></div>
+  </form></section></section>
     </main>
   </div>
 
@@ -512,7 +521,7 @@
 
           <div class="field-group">
             <label for="new-ubicacion">Ubicación (<code>nombre_ubicacion</code>)</label>
-            <input id="new-ubicacion" name="nombre_ubicacion" type="text" maxlength="100" placeholder="Biblioteca - Hemeroteca" required>
+            <input id="new-ubicacion" name="nombre_ubicacion" type="text" maxlength="100" placeholder="CID - Sala principal" required>
           </div>
         </div>
 
@@ -568,7 +577,7 @@
   <!-- Contenedor de notificaciones toast -->
   <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
-  <script src="/js/admin.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="/js/admin.js" defer></script>
 </body>
 </html>

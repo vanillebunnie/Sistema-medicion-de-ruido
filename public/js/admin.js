@@ -52,6 +52,8 @@
       dispositivos: document.getElementById('panel-dispositivos'),
       alertas: document.getElementById('panel-alertas'),
       lecturas: document.getElementById('panel-lecturas'),
+      cuenta: document.getElementById('panel-cuenta'),
+      eventos: document.getElementById('panel-eventos'),
     },
     tabAlertsBadge: document.getElementById('tab-alerts-badge'),
 
@@ -137,7 +139,8 @@
     if (!iso) return '—';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '—';
-    return new Intl.DateTimeFormat('es-ES', {
+    return new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Cancun',
       day: '2-digit',
       month: '2-digit',
       year: 'numeric',
@@ -152,7 +155,8 @@
     if (!iso) return '--:--';
     const d = new Date(iso);
     if (Number.isNaN(d.getTime())) return '--:--';
-    return new Intl.DateTimeFormat('es-ES', {
+    return new Intl.DateTimeFormat('es-MX', {
+      timeZone: 'America/Cancun',
       hour: '2-digit',
       minute: '2-digit',
       hour12: false,
@@ -230,6 +234,12 @@
     el.newDeviceModal.hidden = true;
     el.loginView.hidden = false;
     el.loginPassword.value = '';
+    closeEventEditor();
+    ++eventRequest;
+    eventEl('event-list').replaceChildren();
+    document.getElementById('account-form').reset();
+    document.getElementById('account-error').hidden=true;
+    cambiarPestana('monitoreo');
     mostrarAlertaLogin(mensajeAviso, tipoAviso);
   }
 
@@ -300,7 +310,7 @@
       if (!resp.ok) return;
       const data = await resp.json();
       const esMock = data.modo_bd === 'mock';
-      el.dbModeBadge.textContent = esMock ? 'Modo: MOCK' : 'Modo: PostgreSQL';
+      el.dbModeBadge.textContent = esMock ? 'Modo: pruebas' : 'Modo: PostgreSQL';
       el.dbModeBadge.className = `mode-badge ${esMock ? 'mode-badge--mock' : 'mode-badge--pg'}`;
     } catch (_) {
       el.dbModeBadge.textContent = 'Modo: Sin conexión';
@@ -388,12 +398,12 @@
         const deltaTexto =
           n.delta_ruido === null || n.delta_ruido === undefined
             ? '—'
-            : `${n.delta_ruido > 0 ? '+' : ''}${formatearNumero(n.delta_ruido, 1)}%`;
+            : `${n.delta_ruido > 0 ? '+' : ''}${formatearNumero(n.delta_ruido, 1)}`;
 
         const flecha =
           n.tendencia === 'SUBIENDO' ? '↑' : n.tendencia === 'BAJANDO' ? '↓' : '→';
 
-        const pirTexto = n.movimiento === null ? 'Sin datos' : n.movimiento ? 'Ocupado' : 'Vacío';
+        const pirTexto = n.movimiento === null ? 'Sin datos' : n.movimiento ? 'Movimiento detectado' : 'Sin movimiento';
         const pirClase = n.movimiento === null ? 'pill--neutral' : n.movimiento ? 'pill--purple' : 'pill--ok';
 
         return `
@@ -408,24 +418,24 @@
                 <span class="tech-node-code">${escaparHtml(n.codigo_nodo)}</span>
                 <h3 class="tech-node-loc">${escaparHtml(n.nombre_ubicacion)}</h3>
               </div>
-              <span class="pill ${nivelPill}">${escaparHtml(n.activo ? n.nivel_ruido : 'INACTIVO')}</span>
+              <span class="pill ${nivelPill}">${escaparHtml(n.activo ? ({ALTO:'Alto',MEDIO:'Moderado',BAJO:'Tranquilo',SIN_DATOS:'Sin datos'}[n.nivel_ruido]||'Sin datos') : 'Inactivo')}</span>
             </div>
 
             <div class="tech-metrics-grid">
               <div class="metric-cell">
                 <span class="metric-cell-label">Promedio</span>
-                <span class="metric-cell-value">${n.ruido_promedio !== null ? `${formatearNumero(n.ruido_promedio, 1)}%` : '—'}</span>
+                <span class="metric-cell-value">${n.ruido_promedio !== null ? `${formatearNumero(n.ruido_promedio, 1)}/100` : '—'}</span>
               </div>
               <div class="metric-cell">
                 <span class="metric-cell-label">Máximo</span>
-                <span class="metric-cell-value">${n.ruido_maximo !== null ? `${n.ruido_maximo}%` : '—'}</span>
+                <span class="metric-cell-value">${n.ruido_maximo !== null ? `${n.ruido_maximo}/100` : '—'}</span>
               </div>
               <div class="metric-cell">
                 <span class="metric-cell-label">Picos</span>
                 <span class="metric-cell-value">${n.picos_ruido !== null ? n.picos_ruido : '—'}</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-cell-label">Delta (${flecha})</span>
+                <span class="metric-cell-label">Variación (${flecha})</span>
                 <span class="metric-cell-value">${deltaTexto}</span>
               </div>
             </div>
@@ -477,6 +487,7 @@
       return;
     }
 
+    const p = paletaGraficas();
     estado.chart24h = new window.Chart(el.chart24hCanvas.getContext('2d'), {
       type: 'bar',
       data: {
@@ -484,10 +495,11 @@
         datasets: [
           {
             type: 'line',
-            label: 'Ruido promedio (%)',
+            label: 'Ruido promedio (0–100)',
             data: promedios,
-            borderColor: '#0284c7',
-            backgroundColor: 'rgba(2, 132, 199, 0.14)',
+            borderColor: p.blueLine,
+            pointBackgroundColor:p.blueLine,pointBorderColor:p.blueLine,
+            backgroundColor: p.blue+'22',
             borderWidth: 2.3,
             tension: 0.3,
             pointRadius: 3,
@@ -495,9 +507,10 @@
           },
           {
             type: 'line',
-            label: 'Pico máximo (%)',
+            label: 'Pico máximo (0–100)',
             data: maximos,
-            borderColor: '#f97316',
+            borderColor:p.orangeLine,
+            pointBackgroundColor:p.orangeLine,pointBorderColor:p.orangeLine,
             backgroundColor: 'transparent',
             borderDash: [5, 4],
             borderWidth: 2,
@@ -507,10 +520,10 @@
           },
           {
             type: 'bar',
-            label: 'Ocupación PIR (%)',
+            label: 'Lecturas con movimiento (%)',
             data: ocupacion,
-            backgroundColor: 'rgba(99, 102, 241, 0.22)',
-            borderColor: 'rgba(99, 102, 241, 0.45)',
+            backgroundColor:p.movement+'38',
+            borderColor:p.movement,
             borderWidth: 1,
             borderRadius: 4,
             order: 2,
@@ -520,30 +533,33 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
+          colors: { enabled:false },
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 12, font: { size: 11 } },
+            labels: { boxWidth: 12, font: { size: 14 } },
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { maxRotation: 0, autoSkipPadding: 10, font: { size: 11 } },
+            ticks: { maxRotation: 0, autoSkipPadding: 10, font: { size: 14 } },
           },
           y: {
             min: 0,
             max: 100,
             ticks: {
               stepSize: 20,
-              font: { size: 11 },
-              callback: (v) => `${v}%`,
+              font: { size: 14 },
+              callback: (v) => String(v),
             },
           },
         },
       },
     });
+    aplicarTemaGraficas();
   }
 
   function renderizarGrafica7d(datos) {
@@ -572,6 +588,7 @@
       return;
     }
 
+    const p = paletaGraficas();
     estado.chart7d = new window.Chart(el.chart7dCanvas.getContext('2d'), {
       type: 'bar',
       data: {
@@ -579,18 +596,18 @@
         datasets: [
           {
             type: 'bar',
-            label: 'Promedio diario (%)',
+            label: 'Promedio diario (0–100)',
             data: promedios,
-            backgroundColor: 'rgba(2, 132, 199, 0.72)',
+            backgroundColor:p.blue,borderColor:p.blue,
             borderRadius: 5,
             yAxisID: 'y',
             order: 2,
           },
           {
             type: 'bar',
-            label: 'Pico máximo (%)',
+            label: 'Pico máximo (0–100)',
             data: maximos,
-            backgroundColor: 'rgba(249, 115, 22, 0.72)',
+            backgroundColor:p.orange,borderColor:p.orange,
             borderRadius: 5,
             yAxisID: 'y',
             order: 1,
@@ -599,8 +616,8 @@
             type: 'line',
             label: 'Total de picos',
             data: picos,
-            borderColor: '#7c3aed',
-            backgroundColor: '#7c3aed',
+            borderColor:p.picos,pointBackgroundColor:p.picos,pointBorderColor:p.picos,
+            backgroundColor:p.picos,
             borderWidth: 2.3,
             tension: 0.25,
             pointRadius: 4,
@@ -612,37 +629,40 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
+          colors: { enabled:false },
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 12, font: { size: 11 } },
+            labels: { boxWidth: 12, font: { size: 14 } },
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { font: { size: 11 } },
+            ticks: { font: { size: 14 } },
           },
           y: {
             type: 'linear',
             position: 'left',
             min: 0,
             max: 100,
-            title: { display: true, text: 'Ruido (%)', font: { size: 11 } },
-            ticks: { callback: (v) => `${v}%`, font: { size: 11 } },
+            title: { display: true, text: 'Nivel relativo (0–100)', font: { size: 14 } },
+            ticks: { callback: (v) => String(v), font: { size: 14 } },
           },
           y1: {
             type: 'linear',
             position: 'right',
             beginAtZero: true,
             grid: { drawOnChartArea: false },
-            title: { display: true, text: 'Total picos', font: { size: 11 } },
-            ticks: { precision: 0, font: { size: 11 } },
+            title: { display: true, text: 'Total picos', font: { size: 14 } },
+            ticks: { precision: 0, font: { size: 14 } },
           },
         },
       },
     });
+    aplicarTemaGraficas();
   }
 
   // ==========================================================================
@@ -848,12 +868,12 @@
               <span class="cell-zone-main">${escaparHtml(l.codigo_nodo || '—')}</span>
               <span class="cell-zone-sub">${escaparHtml(l.nombre_ubicacion || '')}</span>
             </td>
-            <td class="mono">${formatearNumero(l.ruido_promedio, 2)}%</td>
-            <td class="mono">${l.ruido_maximo}%</td>
+            <td class="mono">${formatearNumero(l.ruido_promedio, 2)}/100</td>
+            <td class="mono">${l.ruido_maximo}/100</td>
             <td class="mono">${l.picos_ruido}</td>
             <td>
               <span class="pill ${l.movimiento ? 'pill--purple' : 'pill--ok'}">
-                ${l.movimiento ? 'Ocupado' : 'Vacío'}
+                ${l.movimiento ? 'Movimiento detectado' : 'Sin movimiento'}
               </span>
             </td>
           </tr>
@@ -892,7 +912,7 @@
   }
 
   async function sincronizarTodo({ silencioso = false } = {}) {
-    if (!estado.token || estado.sincronizando) return;
+    if (!estado.token || estado.sincronizando) return false;
     estado.sincronizando = true;
 
     try {
@@ -913,12 +933,15 @@
         cargarAlertas(),
       ]);
 
-      el.syncTime.textContent = `Última sync: ${formatearHoraCorta(new Date().toISOString())}`;
+      el.syncTime.textContent = `Última actualización: ${formatearHoraCorta(new Date().toISOString())}`;
+      return true;
     } catch (err) {
-      if (err instanceof AuthExpiredError) return;
+      if (err instanceof AuthExpiredError) return false;
+      el.syncTime.textContent = 'No se pudo actualizar';
       if (!silencioso) {
         mostrarToast(err.message || 'Error al actualizar los datos del panel.', 'error');
       }
+      return false;
     } finally {
       estado.sincronizando = false;
     }
@@ -936,6 +959,12 @@
       panel.hidden = key !== tabId;
     });
 
+    if (tabId === 'eventos') cargarEventos();
+    if (tabId === 'cuenta') {
+      const userField=document.getElementById('account-user');
+      userField.value=estado.usuario||'';
+      document.getElementById('account-error').hidden=true;
+    }
     if (tabId === 'monitoreo') {
       if (estado.chart24h) estado.chart24h.resize();
       if (estado.chart7d) estado.chart7d.resize();
@@ -1008,6 +1037,21 @@
     btn.addEventListener('click', () => cambiarPestana(btn.dataset.tab));
   });
 
+  document.getElementById('account-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget, error=document.getElementById('account-error'), button=document.getElementById('account-save');
+    const user=document.getElementById('account-user').value.trim(), current=document.getElementById('account-current').value, password=document.getElementById('account-new').value, confirm=document.getElementById('account-confirm').value;
+    error.hidden=true;
+    if(password!==confirm){error.textContent='Las contraseñas nuevas no coinciden.';error.hidden=false;return;}
+    button.disabled=true;
+    try {
+      await fetchAdmin('/api/admin/cuenta',{method:'PUT',body:{usuario:user,password_actual:current,password_nueva:password}});
+      form.reset();
+      cerrarSesion({mensajeAviso:'Credenciales actualizadas. Inicia sesión con tus nuevos datos.',tipoAviso:'info'});
+      el.loginUsuario.value=user;
+    } catch(err) {if(!(err instanceof AuthExpiredError)){error.textContent=err.message||'No fue posible guardar los cambios.';error.hidden=false;}}
+    finally {button.disabled=false;document.getElementById('account-current').value='';}
+  });
   // Selector global de nodo activo
   el.globalNodeSelect.addEventListener('change', async () => {
     const nuevoId = Number(el.globalNodeSelect.value);
@@ -1066,9 +1110,9 @@
   // Botón de actualización manual
   el.btnRefresh.addEventListener('click', async () => {
     el.btnRefresh.disabled = true;
-    await sincronizarTodo({ silencioso: false });
+    const actualizado = await sincronizarTodo({ silencioso: false });
     el.btnRefresh.disabled = false;
-    if (estado.token) {
+    if (estado.token && actualizado) {
       mostrarToast('Datos sincronizados.', 'info');
     }
   });
@@ -1364,5 +1408,77 @@
     }
   }
 
+
+  // Agenda: los datos de eventos nunca se insertan como HTML.
+  const eventEl=id=>document.getElementById(id);
+  let eventEditing=null, eventRequest=0, eventSaving=false;
+  const eventFormat=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Cancun',dateStyle:'medium',timeStyle:'short'});
+  const eventLocal=iso=>new Date(Date.parse(iso)-5*3600000).toISOString().slice(0,16);
+  const eventNode=(tag,txt,cls)=>{const node=document.createElement(tag);node.textContent=txt;if(cls)node.className=cls;return node;};
+  function closeEventEditor(){eventEditing=null;eventEl('event-form').reset();eventEl('event-editor').hidden=true;eventEl('event-error').hidden=true;}
+  function editEvent(e=null){
+    if(eventSaving)return;
+    eventEditing=e?.id??null;eventEl('event-form').reset();eventEl('event-error').hidden=true;
+    eventEl('event-editor-title').textContent=e?'Editar evento':'Registrar evento';
+    if(e){for(const [field,value] of Object.entries({title:e.titulo,start:eventLocal(e.inicio),end:eventLocal(e.fin),place:e.espacio,impact:e.impacto,access:e.acceso,state:e.estado,description:e.descripcion}))eventEl('event-'+field).value=value;}
+    eventEl('event-editor').hidden=false;eventEl('event-title').focus();
+  }
+  async function cargarEventos(){
+    const request=++eventRequest;
+    try{
+      const data=await fetchAdmin('/api/admin/eventos');
+      if(request!==eventRequest||!estado.token)return;
+      const root=eventEl('event-list'), eventos=data.eventos||[];
+      root.replaceChildren();eventEl('event-list-status').textContent=eventos.length?'':'Todavía no hay eventos registrados.';
+      for(const e of eventos){
+        const row=eventNode('article','','event-item'), head=eventNode('div','','event-item-head'), title=eventNode('h3',e.titulo), badge=eventNode('span',e.estado==='publicado'?(Date.parse(e.fin)<=Date.now()?'Finalizado':'Publicado'):e.estado==='cancelado'?'Cancelado':'Borrador','event-status event-status-'+e.estado);
+        head.append(title,badge);row.append(head,eventNode('p',eventFormat.format(new Date(e.inicio))+' – '+eventFormat.format(new Date(e.fin)),'event-meta'),eventNode('p',e.espacio+' · Impacto esperado: '+e.impacto+' · '+e.acceso,'event-meta'));
+        if(e.descripcion)row.append(eventNode('p',e.descripcion,'event-description'));
+        const actions=eventNode('div','','event-actions'),edit=eventNode('button','Editar','btn btn--secondary');edit.type='button';edit.onclick=()=>editEvent(e);actions.append(edit);
+        if(e.estado!=='cancelado'){const cancel=eventNode('button','Cancelar evento','btn btn--danger-soft');cancel.type='button';cancel.onclick=async()=>{if(eventSaving||!window.confirm('¿Cancelar este evento? Dejará de aparecer en la página de estudiantes.'))return;cancel.disabled=true;try{await fetchAdmin('/api/admin/eventos/'+e.id+'/cancelar',{method:'PATCH'});if(eventEditing===e.id)closeEventEditor();mostrarToast('Evento cancelado.','success');await cargarEventos();}catch(err){if(!(err instanceof AuthExpiredError))mostrarToast(err.message,'error');}finally{cancel.disabled=false;}};actions.append(cancel);}
+        row.append(actions);root.append(row);
+      }
+    }catch(err){if(request===eventRequest&&!(err instanceof AuthExpiredError)){eventEl('event-list-status').textContent='No se pudo consultar la agenda. '+err.message;}}
+  }
+  eventEl('event-new').addEventListener('click',()=>editEvent());
+  eventEl('event-close').addEventListener('click',()=>{if(!eventSaving)closeEventEditor();});
+  eventEl('event-form').addEventListener('submit',async ev=>{
+    ev.preventDefault();if(eventSaving)return;
+    const body={titulo:eventEl('event-title').value.trim(),inicio:eventEl('event-start').value,fin:eventEl('event-end').value,espacio:eventEl('event-place').value,impacto:eventEl('event-impact').value,acceso:eventEl('event-access').value,estado:eventEl('event-state').value,descripcion:eventEl('event-description').value};
+    const error=eventEl('event-error');error.hidden=true;
+    if(body.fin<=body.inicio){error.textContent='El término debe ser posterior al inicio.';error.hidden=false;return;}
+    eventSaving=true;eventEl('event-save').disabled=true;
+    try{await fetchAdmin('/api/admin/eventos'+(eventEditing?'/'+eventEditing:''),{method:eventEditing?'PUT':'POST',body});closeEventEditor();mostrarToast('Evento guardado.','success');await cargarEventos();}
+    catch(err){if(!(err instanceof AuthExpiredError)){error.textContent=err.message;error.hidden=false;}}
+    finally{eventSaving=false;eventEl('event-save').disabled=false;}
+  });
+
+  function paletaGraficas() {
+    const style=getComputedStyle(document.documentElement);
+    const get=name=>style.getPropertyValue(name).trim();
+    return {ink:get('--cid-muted'),grid:get('--cid-track'),blue:get('--admin-chart-blue'),orange:get('--admin-chart-orange'),blueLine:get('--admin-chart-blue-line'),orangeLine:get('--admin-chart-orange-line'),picos:get('--admin-chart-picos'),movement:get('--admin-chart-movement')};
+  }
+  function aplicarTemaGraficas() {
+    const p=paletaGraficas();
+    if(window.Chart){window.Chart.defaults.color=p.ink;window.Chart.defaults.borderColor=p.grid;}
+    for(const chart of [estado.chart24h,estado.chart7d]){
+      if(!chart)continue;
+      const a=chart.data.datasets;
+      if(chart===estado.chart24h){
+        Object.assign(a[0],{borderColor:p.blueLine,backgroundColor:p.blue+'22',pointBackgroundColor:p.blueLine,pointBorderColor:p.blueLine});
+        Object.assign(a[1],{borderColor:p.orangeLine,backgroundColor:'transparent',pointBackgroundColor:p.orangeLine,pointBorderColor:p.orangeLine});
+        Object.assign(a[2],{borderColor:p.movement,backgroundColor:p.movement+'38'});
+      }else{
+        Object.assign(a[0],{borderColor:p.blue,backgroundColor:p.blue});
+        Object.assign(a[1],{borderColor:p.orange,backgroundColor:p.orange});
+        Object.assign(a[2],{borderColor:p.picos,backgroundColor:p.picos,pointBackgroundColor:p.picos,pointBorderColor:p.picos});
+      }
+      for(const axis of Object.values(chart.options.scales)){axis.ticks.color=p.ink;axis.grid.color=p.grid;if(axis.title)axis.title.color=p.ink;}
+      chart.options.plugins.legend.labels.color=p.ink;
+      chart.update('none');
+    }
+  }
+  document.addEventListener('cid-theme-change', aplicarTemaGraficas);
+  aplicarTemaGraficas();
   inicializar();
 })();

@@ -1,0 +1,24 @@
+'use strict';
+process.env.USE_MOCK_DB='true';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {validar}=require('../src/routes/eventos');
+const repo=require('../src/db/mockRepo');
+const local=ms=>new Date(ms-5*3600000).toISOString().slice(0,16);
+test('agenda: validación, borrador, publicación, cancelación y vigencia',async()=>{
+  const start=Date.now()+86400000;
+  const data={titulo:'Actividad de prueba',inicio:local(start),fin:local(start+3600000),espacio:'Sala principal',impacto:'Moderado',acceso:'Acceso parcial',descripcion:'Prueba',estado:'borrador'};
+  assert.ok(validar({...data,fin:data.inicio}).error);
+  assert.ok(validar({...data,inicio:'2027-02-30T09:00'}).error);
+  assert.ok(validar({...data,espacio:'otro'}).error);
+  const draft=await repo.crearEvento(validar(data).evento);
+  assert.equal((await repo.listarEventos(true)).some(e=>e.id===draft.id),false);
+  await repo.actualizarEvento(draft.id,validar({...data,estado:'publicado'}).evento);
+  assert.equal((await repo.listarEventos(true)).some(e=>e.id===draft.id),true);
+  await repo.cancelarEvento(draft.id);
+  assert.equal((await repo.listarEventos(true)).some(e=>e.id===draft.id),false);
+  const old=await repo.crearEvento(validar({...data,inicio:local(Date.now()-7200000),fin:local(Date.now()-3600000),estado:'publicado'}).evento);
+  assert.equal((await repo.listarEventos(true)).some(e=>e.id===old.id),false);
+  const ongoing=await repo.crearEvento(validar({...data,inicio:local(Date.now()-3600000),fin:local(Date.now()+3600000),estado:'publicado'}).evento);
+  assert.equal((await repo.listarEventos(true)).some(e=>e.id===ongoing.id),true);
+});

@@ -19,8 +19,8 @@ async function evaluarYRegistrarAlerta(dispositivo, lectura) {
   if (lectura.ruido_maximo >= dispositivo.umbral_ruido_alto) {
     const tipo = lectura.movimiento ? 'RUIDO_ALTO_OCUPADO' : 'RUIDO_EXTERNO_VACIO';
     const mensaje = lectura.movimiento
-      ? `Ruido alto detectado en ${dispositivo.nombre_ubicacion} (máx: ${lectura.ruido_maximo}/100, prom: ${lectura.ruido_promedio}/100, umbral: ${dispositivo.umbral_ruido_alto}) con ocupación activa.`
-      : `Ruido externo elevado en ${dispositivo.nombre_ubicacion} (máx: ${lectura.ruido_maximo}/100, prom: ${lectura.ruido_promedio}/100, umbral: ${dispositivo.umbral_ruido_alto}) sin movimiento detectado.`;
+      ? `Ruido alto detectado en ${dispositivo.nombre_ubicacion} (máx: ${lectura.ruido_maximo}/100, prom: ${lectura.ruido_promedio}/100, umbral: ${dispositivo.umbral_ruido_alto}) con movimiento detectado.`
+      : `Ruido elevado sin movimiento detectado en ${dispositivo.nombre_ubicacion} (máx: ${lectura.ruido_maximo}/100, prom: ${lectura.ruido_promedio}/100, umbral: ${dispositivo.umbral_ruido_alto}) sin movimiento detectado.`;
 
     return repo.insertarAlerta({
       dispositivo_id: dispositivo.id,
@@ -66,6 +66,8 @@ function validarPayloadLectura(body) {
   if (typeof ruido_maximo !== 'number' || !Number.isInteger(ruido_maximo) || ruido_maximo < 0 || ruido_maximo > 100) {
     errores.push('ruido_maximo debe ser un número entero entre 0 y 100.');
   }
+
+  if (typeof ruido_promedio === 'number' && typeof ruido_maximo === 'number' && ruido_promedio > ruido_maximo) errores.push('El ruido máximo no puede ser inferior al promedio.');
 
   const picosNormalizados = picos_ruido === undefined ? 0 : picos_ruido;
   if (typeof picosNormalizados !== 'number' || !Number.isInteger(picosNormalizados) || picosNormalizados < 0) {

@@ -2,6 +2,7 @@
 
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
+const {getAccount, equal} = require('../security/account');
 
 function compararSeguro(valorRecibido, valorEsperado) {
   if (typeof valorRecibido !== 'string' || typeof valorEsperado !== 'string') {
@@ -63,7 +64,9 @@ function verificarAdminJWT(req, res, next) {
   }
 
   try {
-    const payload = jwt.verify(token, jwtSecret);
+    const payload = jwt.verify(token, jwtSecret, {algorithms:['HS256']});
+    const account = getAccount();
+    if (payload.rol !== 'admin' || !equal(payload.usuario,account.usuario) || !equal(payload.version,account.version)) return res.status(401).json({ok:false,error:'Sesión no válida. Vuelve a iniciar sesión.'});
     req.admin = payload;
     return next();
   } catch (err) {
