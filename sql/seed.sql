@@ -21,8 +21,8 @@ INSERT INTO dispositivos (
 )
 VALUES (
     'ESP32-BIBLIO-01',
-    'Biblioteca - Sala de estudio',
-    'Nodo principal con sensor de sonido KY-037 (4 pines) y sensor de ocupacion PIR HC-SR501.',
+    'CID - Sala principal',
+    'Nodo principal con sensor de sonido KY-037 (4 pines) y sensor de movimiento PIR HC-SR501.',
     40,
     70,
     60,
@@ -154,7 +154,7 @@ SELECT
     n.id,
     lo.id,
     'RUIDO_ALTO_OCUPADO',
-    'Nivel de ruido elevado (' || lo.ruido_promedio || '/100) detectado en Biblioteca - Sala de estudio con ocupacion activa.',
+    'Nivel de ruido elevado (' || lo.ruido_promedio || '/100) detectado en CID - Sala principal con ocupacion activa.',
     FALSE,
     lo.fecha_hora
 FROM nodo n
