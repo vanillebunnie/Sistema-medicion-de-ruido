@@ -12,12 +12,15 @@
 :root{--admin-chart-blue:#61a8d7;--admin-chart-orange:#f6a36a;--admin-chart-blue-line:#2479b1;--admin-chart-orange-line:#b95818;--admin-chart-picos:#53637a;--admin-chart-movement:#7566c5}
 :root[data-theme="dark"]{--admin-chart-blue:#79bce8;--admin-chart-orange:#ffb47f;--admin-chart-blue-line:#9ed4fa;--admin-chart-orange-line:#ffc295;--admin-chart-picos:#e3eaf5;--admin-chart-movement:#b5a4ff}
 
-/* Emblema original en ambos temas, sin recoloración ni resplandor. */
+/* El blanco forma parte del propio emblema, no de una tarjeta exterior. */
+.cid-brand img.upb-emblem,.topbar img.upb-emblem,
 :root[data-theme="dark"] .cid-brand img.upb-emblem,
 :root[data-theme="dark"] .topbar img.upb-emblem{
-  background:#fff; border:0; border-radius:9px; padding:4px;
+  background:transparent; border:0; border-radius:0; padding:0;
   box-sizing:border-box; filter:none; box-shadow:none;
+  width:45px;height:54px;object-fit:contain;
 }
+@media(max-width:600px){.cid-brand img.upb-emblem,.topbar img.upb-emblem,:root[data-theme="dark"] .cid-brand img.upb-emblem,:root[data-theme="dark"] .topbar img.upb-emblem{width:37px;height:44px}}
 .theme-control{position:relative;display:inline-flex;flex:none;align-items:center}
 .theme-options{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:100;min-width:152px;padding:5px;display:grid;gap:3px;background:var(--cid-surface);border:1px solid var(--cid-track);border-radius:14px;box-shadow:0 8px 24px #0002}
 .theme-options[hidden]{display:none!important}
