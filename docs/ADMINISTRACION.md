@@ -8,6 +8,6 @@ El archivo es específico de cada instalación; el nuevo servidor no hereda las 
 Al cambiar las credenciales se solicita la contraseña actual y se invalidan los JWT anteriores. Usa HTTPS antes de habilitar el acceso administrativo en una red no confiable. No se ha implementado MFA.
 
 ## Actualización de datos
-La vista pública consulta cada 10 segundos y la administrativa cada 15 segundos. El ESP32 envía según intervalo_envio_seg (60 s por defecto). En modo mock, las lecturas de ejemplo se generan al inicio y cambian al insertar lecturas mediante el simulador, no se generan automáticamente cada vez que la página consulta. Los datos mock no se conservan al reiniciar. En producción deshabilita USE_MOCK_DB y configura PostgreSQL y el ESP32.
+La vista pública consulta cada 10 segundos y la administrativa cada 15 segundos. El ESP32 envía según intervalo_envio_seg (60 s por defecto). En modo de almacenamiento temporal (USE_MOCK_DB=true), el servidor inicia sin mediciones ficticias por defecto y recibe lecturas del ESP32 por la API. Solo si MOCK_SEED_DATA=true explícitamente se generan datos de ejemplo y se habilita el simulador; no usar esa opción con hardware real. Las lecturas y eventos en memoria no se conservan al reiniciar. En producción configura USE_MOCK_DB=false y PostgreSQL. Consulta docs/DATOS_REALES.md.
 
 El aviso de simulación se retiró de la vista pública para el despliegue previsto. El modo de pruebas sigue visible en el administrador. No publiques las mediciones simuladas como reales.
