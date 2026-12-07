@@ -389,6 +389,9 @@
     el.liveNodesGrid.innerHTML = nodos
       .map((n) => {
         const seleccionado = n.dispositivo_id === estado.nodoSeleccionadoId;
+        const conexion = ({EN_LINEA:'En línea',DESACTUALIZADO:'Lectura desactualizada',DESCONECTADO:'Sin lecturas recientes',SIN_DATOS:'Sin datos',INACTIVO:'Inactivo',SIMULADO:'Datos de prueba'})[n.conexion] || 'Sin datos';
+        const conexionClase = n.conexion==='EN_LINEA'?'pill--ok':n.conexion==='DESCONECTADO'?'pill--danger':n.conexion==='DESACTUALIZADO'?'pill--warn':'pill--neutral';
+        const ultima = n.fecha_hora && Number.isFinite(Date.parse(n.fecha_hora)) ? new Intl.DateTimeFormat('es-MX',{timeZone:'America/Cancun',dateStyle:'short',timeStyle:'medium'}).format(new Date(n.fecha_hora)) : 'Ninguna';
         const nivelPill =
           n.nivel_ruido === 'ALTO'
             ? 'pill--danger'
@@ -444,12 +447,14 @@
             </div>
 
             <div class="tech-node-footer">
+              <span class="pill ${conexionClase}">${conexion}</span>
               <span class="pill ${pirClase}">PIR: ${pirTexto}</span>
               <span class="pill ${n.alertas_pendientes > 0 ? 'pill--danger' : 'pill--neutral'}">
                 Alertas pendientes: ${n.alertas_pendientes}
               </span>
               <span class="mono-tag">Envío: ${n.intervalo_envio_seg}s</span>
             </div>
+            <p class="card-subtitle">Última medición recibida: ${escaparHtml(ultima)}${['DESCONECTADO','DESACTUALIZADO'].includes(n.conexion)?' · Los valores mostrados son históricos.':''}</p>
           </article>
         `;
       })
