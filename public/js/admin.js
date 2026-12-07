@@ -507,7 +507,7 @@
           },
           {
             type: 'bar',
-            label: 'Ocupación PIR (%)',
+            label: 'Lecturas con movimiento (%)',
             data: ocupacion,
             backgroundColor: 'rgba(99, 102, 241, 0.22)',
             borderColor: 'rgba(99, 102, 241, 0.45)',
