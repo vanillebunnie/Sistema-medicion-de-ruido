@@ -52,6 +52,7 @@
       dispositivos: document.getElementById('panel-dispositivos'),
       alertas: document.getElementById('panel-alertas'),
       lecturas: document.getElementById('panel-lecturas'),
+      cuenta: document.getElementById('panel-cuenta'),
     },
     tabAlertsBadge: document.getElementById('tab-alerts-badge'),
 
@@ -230,6 +231,9 @@
     el.newDeviceModal.hidden = true;
     el.loginView.hidden = false;
     el.loginPassword.value = '';
+    document.getElementById('account-form').reset();
+    document.getElementById('account-error').hidden=true;
+    cambiarPestana('monitoreo');
     mostrarAlertaLogin(mensajeAviso, tipoAviso);
   }
 
@@ -300,7 +304,7 @@
       if (!resp.ok) return;
       const data = await resp.json();
       const esMock = data.modo_bd === 'mock';
-      el.dbModeBadge.textContent = esMock ? 'Modo: MOCK' : 'Modo: PostgreSQL';
+      el.dbModeBadge.textContent = esMock ? 'Modo: pruebas' : 'Modo: PostgreSQL';
       el.dbModeBadge.className = `mode-badge ${esMock ? 'mode-badge--mock' : 'mode-badge--pg'}`;
     } catch (_) {
       el.dbModeBadge.textContent = 'Modo: Sin conexión';
@@ -388,12 +392,12 @@
         const deltaTexto =
           n.delta_ruido === null || n.delta_ruido === undefined
             ? '—'
-            : `${n.delta_ruido > 0 ? '+' : ''}${formatearNumero(n.delta_ruido, 1)}%`;
+            : `${n.delta_ruido > 0 ? '+' : ''}${formatearNumero(n.delta_ruido, 1)}`;
 
         const flecha =
           n.tendencia === 'SUBIENDO' ? '↑' : n.tendencia === 'BAJANDO' ? '↓' : '→';
 
-        const pirTexto = n.movimiento === null ? 'Sin datos' : n.movimiento ? 'Ocupado' : 'Vacío';
+        const pirTexto = n.movimiento === null ? 'Sin datos' : n.movimiento ? 'Movimiento detectado' : 'Sin movimiento';
         const pirClase = n.movimiento === null ? 'pill--neutral' : n.movimiento ? 'pill--purple' : 'pill--ok';
 
         return `
@@ -408,24 +412,24 @@
                 <span class="tech-node-code">${escaparHtml(n.codigo_nodo)}</span>
                 <h3 class="tech-node-loc">${escaparHtml(n.nombre_ubicacion)}</h3>
               </div>
-              <span class="pill ${nivelPill}">${escaparHtml(n.activo ? n.nivel_ruido : 'INACTIVO')}</span>
+              <span class="pill ${nivelPill}">${escaparHtml(n.activo ? ({ALTO:'Alto',MEDIO:'Moderado',BAJO:'Tranquilo',SIN_DATOS:'Sin datos'}[n.nivel_ruido]||'Sin datos') : 'Inactivo')}</span>
             </div>
 
             <div class="tech-metrics-grid">
               <div class="metric-cell">
                 <span class="metric-cell-label">Promedio</span>
-                <span class="metric-cell-value">${n.ruido_promedio !== null ? `${formatearNumero(n.ruido_promedio, 1)}%` : '—'}</span>
+                <span class="metric-cell-value">${n.ruido_promedio !== null ? `${formatearNumero(n.ruido_promedio, 1)}/100` : '—'}</span>
               </div>
               <div class="metric-cell">
                 <span class="metric-cell-label">Máximo</span>
-                <span class="metric-cell-value">${n.ruido_maximo !== null ? `${n.ruido_maximo}%` : '—'}</span>
+                <span class="metric-cell-value">${n.ruido_maximo !== null ? `${n.ruido_maximo}/100` : '—'}</span>
               </div>
               <div class="metric-cell">
                 <span class="metric-cell-label">Picos</span>
                 <span class="metric-cell-value">${n.picos_ruido !== null ? n.picos_ruido : '—'}</span>
               </div>
               <div class="metric-cell">
-                <span class="metric-cell-label">Delta (${flecha})</span>
+                <span class="metric-cell-label">Variación (${flecha})</span>
                 <span class="metric-cell-value">${deltaTexto}</span>
               </div>
             </div>
@@ -630,8 +634,8 @@
             position: 'left',
             min: 0,
             max: 100,
-            title: { display: true, text: 'Ruido (%)', font: { size: 14 } },
-            ticks: { callback: (v) => `${v}%`, font: { size: 14 } },
+            title: { display: true, text: 'Nivel relativo (0–100)', font: { size: 14 } },
+            ticks: { callback: (v) => String(v), font: { size: 14 } },
           },
           y1: {
             type: 'linear',
@@ -855,7 +859,7 @@
             <td class="mono">${l.picos_ruido}</td>
             <td>
               <span class="pill ${l.movimiento ? 'pill--purple' : 'pill--ok'}">
-                ${l.movimiento ? 'Ocupado' : 'Vacío'}
+                ${l.movimiento ? 'Movimiento detectado' : 'Sin movimiento'}
               </span>
             </td>
           </tr>
@@ -938,6 +942,11 @@
       panel.hidden = key !== tabId;
     });
 
+    if (tabId === 'cuenta') {
+      const userField=document.getElementById('account-user');
+      userField.value=estado.usuario||'';
+      document.getElementById('account-error').hidden=true;
+    }
     if (tabId === 'monitoreo') {
       if (estado.chart24h) estado.chart24h.resize();
       if (estado.chart7d) estado.chart7d.resize();
@@ -1010,6 +1019,21 @@
     btn.addEventListener('click', () => cambiarPestana(btn.dataset.tab));
   });
 
+  document.getElementById('account-form').addEventListener('submit',async event=>{
+    event.preventDefault();
+    const form=event.currentTarget, error=document.getElementById('account-error'), button=document.getElementById('account-save');
+    const user=document.getElementById('account-user').value.trim(), current=document.getElementById('account-current').value, password=document.getElementById('account-new').value, confirm=document.getElementById('account-confirm').value;
+    error.hidden=true;
+    if(password!==confirm){error.textContent='Las contraseñas nuevas no coinciden.';error.hidden=false;return;}
+    button.disabled=true;
+    try {
+      await fetchAdmin('/api/admin/cuenta',{method:'PUT',body:{usuario:user,password_actual:current,password_nueva:password}});
+      form.reset();
+      cerrarSesion({mensajeAviso:'Credenciales actualizadas. Inicia sesión con tus nuevos datos.',tipoAviso:'info'});
+      el.loginUsuario.value=user;
+    } catch(err) {if(!(err instanceof AuthExpiredError)){error.textContent=err.message||'No fue posible guardar los cambios.';error.hidden=false;}}
+    finally {button.disabled=false;document.getElementById('account-current').value='';}
+  });
   // Selector global de nodo activo
   el.globalNodeSelect.addEventListener('change', async () => {
     const nuevoId = Number(el.globalNodeSelect.value);
@@ -1375,7 +1399,7 @@
     if (window.Chart) { window.Chart.defaults.color = ink; window.Chart.defaults.borderColor = grid; }
     for (const chart of [estado.chart24h, estado.chart7d]) {
       if (!chart) continue;
-      for (const axis of Object.values(chart.options.scales)) { axis.ticks.color = ink; axis.grid.color = grid; }
+      for (const axis of Object.values(chart.options.scales)) { axis.ticks.color = ink; axis.grid.color = grid; if(axis.title)axis.title.color=ink; }
       chart.options.plugins.legend.labels.color = ink;
       const a = chart.data.datasets;
       a[0].borderColor = blue;
