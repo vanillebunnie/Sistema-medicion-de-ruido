@@ -3,7 +3,8 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const repo = require('../db');
-const { compararSeguro, verificarAdminJWT } = require('../middleware/auth');
+const { verificarAdminJWT } = require('../middleware/auth');
+const { getAccount, verifyPassword, updateAccount, equal } = require('../security/account');
 const { evaluarYRegistrarAlerta } = require('./iot');
 
 const router = express.Router();
@@ -86,54 +87,44 @@ function validarConfigDispositivo(datos, { requerirCodigo = false } = {}) {
   return errores;
 }
 
-// POST /api/admin/login (pública)
-router.post('/login', (req, res) => {
-  const { usuario, password } = req.body || {};
-
-  if (typeof usuario !== 'string' || typeof password !== 'string' || !usuario.trim() || !password) {
-    return res.status(400).json({
-      ok: false,
-      error: 'Debes proporcionar usuario y password.',
-    });
-  }
-
-  const adminUser = process.env.ADMIN_USER;
-  const adminPass = process.env.ADMIN_PASS;
-  const jwtSecret = process.env.JWT_SECRET;
-
-  if (!adminUser || !adminPass || !jwtSecret) {
-    return res.status(500).json({
-      ok: false,
-      error: 'Configuración incompleta de credenciales de administración en el servidor.',
-    });
-  }
-
-  const usuarioValido = compararSeguro(usuario.trim(), adminUser);
-  const passwordValida = compararSeguro(password, adminPass);
-
-  if (!usuarioValido || !passwordValida) {
-    return res.status(401).json({
-      ok: false,
-      error: 'Credenciales inválidas.',
-    });
-  }
-
-  const token = jwt.sign(
-    { usuario: adminUser, rol: 'admin' },
-    jwtSecret,
-    { expiresIn: '12h' }
-  );
-
-  return res.json({
-    ok: true,
-    token,
-    expira_en: '12h',
-    usuario: adminUser,
-  });
+// Acceso administrativo: limitación básica de intentos por dirección.
+const attempts = new Map();
+function limitAttempts(req,res,next) {
+  const now=Date.now(), key=req.ip || 'local';
+  for(const [k,v] of attempts) if(v.until<=now) attempts.delete(k);
+  let item=attempts.get(key);
+  if(!item){if(attempts.size>=10000)return res.status(429).json({ok:false,error:'Demasiados intentos. Inténtalo más tarde.'});item={count:0,until:now+15*60*1000};attempts.set(key,item);}
+  if(item.count>=10)return res.status(429).json({ok:false,error:'Demasiados intentos. Inténtalo en 15 minutos.'});
+  item.count++;next();
+}
+router.post('/login', limitAttempts, (req,res,next)=>{
+  try{
+    const {usuario,password}=req.body||{};
+    if(typeof usuario!=='string'||!usuario.trim()||usuario.length>100||typeof password!=='string'||!password||password.length>1024)return res.status(400).json({ok:false,error:'Proporciona usuario y contraseña.'});
+    const account=getAccount(), secret=process.env.JWT_SECRET;
+    if(!secret)throw Error('JWT_SECRET no configurado');
+    const passwordOk=verifyPassword(account,password);
+    if(!passwordOk||!equal(usuario.trim(),account.usuario))return res.status(401).json({ok:false,error:'Credenciales inválidas.'});
+    attempts.delete(req.ip||'local');
+    const token=jwt.sign({usuario:account.usuario,rol:'admin',version:account.version},secret,{expiresIn:'12h',algorithm:'HS256'});
+    return res.json({ok:true,token,expira_en:'12h',usuario:account.usuario});
+  }catch(e){next(e);}
 });
-
-// A partir de aquí todas las rutas requieren JWT válido de administrador
 router.use(verificarAdminJWT);
+router.get('/cuenta',(req,res)=>res.json({ok:true,usuario:req.admin.usuario}));
+router.put('/cuenta',limitAttempts,(req,res,next)=>{
+  try{
+    const {usuario,password_actual,password_nueva}=req.body||{};
+    if(typeof usuario!=='string'||!/^[\p{L}\p{N}._@-]{3,64}$/u.test(usuario.trim()))return res.status(400).json({ok:false,error:'El usuario debe tener de 3 a 64 caracteres válidos.'});
+    if(typeof password_actual!=='string'||!password_actual||password_actual.length>1024||typeof password_nueva!=='string'||password_nueva.length>128||(password_nueva&&password_nueva.length<12))return res.status(400).json({ok:false,error:'Ingresa la contraseña actual. La nueva, si se cambia, debe tener de 12 a 128 caracteres.'});
+    const account=getAccount();
+    if(!verifyPassword(account,password_actual))return res.status(403).json({ok:false,error:'La contraseña actual no es correcta.'});
+    if(usuario.trim()===account.usuario&&!password_nueva)return res.status(400).json({ok:false,error:'No hay cambios para guardar.'});
+    updateAccount(account,usuario.trim(),password_nueva);
+    attempts.delete(req.ip||'local');
+    return res.json({ok:true,mensaje:'Credenciales actualizadas. Inicia sesión nuevamente.'});
+  }catch(e){next(e);}
+});
 
 // GET /api/admin/resumen
 router.get('/resumen', async (req, res, next) => {
