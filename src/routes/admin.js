@@ -111,6 +111,7 @@ router.post('/login', limitAttempts, (req,res,next)=>{
   }catch(e){next(e);}
 });
 router.use(verificarAdminJWT);
+router.use('/eventos', require('./eventos').admin);
 router.get('/cuenta',(req,res)=>res.json({ok:true,usuario:req.admin.usuario}));
 router.put('/cuenta',limitAttempts,(req,res,next)=>{
   try{
