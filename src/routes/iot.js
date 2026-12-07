@@ -67,7 +67,7 @@ function validarPayloadLectura(body) {
     errores.push('ruido_maximo debe ser un número entero entre 0 y 100.');
   }
 
-  if (typeof ruido_promedio === 'number' && typeof ruido_maximo === 'number' && ruido_promedio > ruido_maximo) errores.push('El ruido máximo no puede ser inferior al promedio.');
+  if (typeof ruido_promedio === 'number' && typeof ruido_maximo === 'number' && Number.isFinite(ruido_promedio) && Number.isInteger(ruido_maximo) && ruido_promedio - ruido_maximo > 0.5 + 1e-9) errores.push('El ruido máximo no puede ser inferior al promedio (salvo el redondeo del firmware anterior).');
 
   const picosNormalizados = picos_ruido === undefined ? 0 : picos_ruido;
   if (typeof picosNormalizados !== 'number' || !Number.isInteger(picosNormalizados) || picosNormalizados < 0) {
@@ -87,7 +87,7 @@ function validarPayloadLectura(body) {
     datos: {
       codigo_nodo: codigo_nodo.trim(),
       ruido_promedio: Math.round(ruido_promedio * 100) / 100,
-      ruido_maximo,
+      ruido_maximo: Math.max(ruido_maximo, Math.ceil(Math.round(ruido_promedio * 100) / 100)),
       picos_ruido: picosNormalizados,
       movimiento,
     },
@@ -129,6 +129,7 @@ async function registrarLectura(req, res, next) {
     });
 
     const alerta = await evaluarYRegistrarAlerta(dispositivo, lectura);
+    console.info('[ESP32] Lectura recibida:', dispositivo.codigo_nodo, 'ID:', lectura.id, 'fecha:', lectura.fecha_hora);
 
     return res.status(201).json({
       ok: true,
@@ -186,4 +187,5 @@ module.exports = {
   lecturasRouter,
   extraerConfigNodo,
   evaluarYRegistrarAlerta,
+  validarPayloadLectura,
 };
