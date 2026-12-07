@@ -283,7 +283,7 @@ void muestrearVentana() {
   sumaRuidoPorcentaje += static_cast<double>(nivelPorcentaje);
   totalVentanasMuestra++;
 
-  int nivelEntero = static_cast<int>(ceilf(nivelPorcentaje));
+  int nivelEntero = static_cast<int>(roundf(nivelPorcentaje));
   if (nivelEntero > ruidoMaximoIntervalo) {
     ruidoMaximoIntervalo = nivelEntero;
   }
