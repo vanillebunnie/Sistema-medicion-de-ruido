@@ -307,12 +307,15 @@
         headers: { Accept: 'application/json' },
         cache: 'no-store',
       });
-      if (!resp.ok) return;
+      if (!resp.ok) throw new Error('No se pudo consultar el servidor');
       const data = await resp.json();
       const esMock = data.modo_bd === 'mock';
-      el.dbModeBadge.textContent = esMock ? 'Modo: pruebas' : 'Modo: PostgreSQL';
-      el.dbModeBadge.className = `mode-badge ${esMock ? 'mode-badge--mock' : 'mode-badge--pg'}`;
+      const demo = esMock && data.datos_ejemplo === true;
+      document.querySelector('.simulator-card').hidden = !demo;
+      el.dbModeBadge.textContent = demo ? 'Modo: pruebas' : esMock ? 'Almacenamiento: temporal' : 'Almacenamiento: PostgreSQL';
+      el.dbModeBadge.className = `mode-badge ${demo || esMock ? 'mode-badge--mock' : 'mode-badge--pg'}`;
     } catch (_) {
+      document.querySelector('.simulator-card').hidden = true;
       el.dbModeBadge.textContent = 'Modo: Sin conexión';
       el.dbModeBadge.className = 'mode-badge mode-badge--neutral';
     }
