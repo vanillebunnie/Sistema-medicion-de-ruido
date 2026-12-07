@@ -35,7 +35,7 @@ router.get('/status', async (req, res, next) => {
   try {
     const estados = await repo.obtenerEstadoActual();
 
-    const demo = process.env.USE_MOCK_DB === 'true';
+    const demo = process.env.USE_MOCK_DB === 'true' && process.env.MOCK_SEED_DATA === 'true';
     const zonas = estados.map((item) => ({
       id: item.dispositivo_id,
       zona: item.nombre_ubicacion,
@@ -49,7 +49,7 @@ router.get('/status', async (req, res, next) => {
       intervalo_envio_seg: item.intervalo_envio_seg,
       umbral_ruido_medio: item.umbral_ruido_medio,
       umbral_ruido_alto: item.umbral_ruido_alto,
-      conexion: !item.fecha_hora ? 'SIN_DATOS' : demo && process.env.MOCK_SEED_DATA !== 'false' ? 'SIMULADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 5000 ? 'DESCONECTADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 2000 ? 'DESACTUALIZADO' : 'EN_LINEA',
+      conexion: !item.fecha_hora ? 'SIN_DATOS' : demo ? 'SIMULADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 5000 ? 'DESCONECTADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 2000 ? 'DESACTUALIZADO' : 'EN_LINEA',
     }));
 
     return res.json({
