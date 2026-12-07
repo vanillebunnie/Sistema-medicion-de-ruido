@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Panel de administración técnica IoT para monitoreo de ruido ambiental (KY-037) y ocupación PIR (HC-SR501) con ESP32.">
-  <title>Panel de Administración IoT — Monitor de Ruido</title>
+  <meta name="description" content="Panel de administración técnica IoT para monitoreo de ruido ambiental (KY-037) y detecciones de movimiento (HC-SR501) con ESP32.">
+  <title>Administración del CID · UPB</title>
+  <link rel="stylesheet" href="/css/cid-theme.css">
   <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/theme.js" defer></script>
 </head>
 <body>
   <!-- ======================================================================
        PANTALLA DE ACCESO (LOGIN INTEGRADO)
        ====================================================================== -->
   <main id="login-view" class="login-view">
+    <header class="cid-header login-header"><div class="cid-bar"><div class="cid-brand"><img src="/upb.svg" alt="Emblema de la UPB"><div><strong>Administración del CID</strong><small>Universidad Politécnica de Bacalar</small></div></div><button class="theme-button" data-theme-toggle type="button"></button></div></header>
     <section class="login-card" aria-labelledby="login-title">
       <div class="login-brand">
         <div class="login-icon" aria-hidden="true">
@@ -21,8 +24,8 @@
           </svg>
         </div>
         <div>
-          <h1 id="login-title" class="login-title">Panel de Administración IoT</h1>
-          <p class="login-subtitle">Monitor de Ruido Ambiental y Ocupación</p>
+          <h1 id="login-title" class="login-title">Iniciar sesión</h1>
+          <p class="login-subtitle">Centro de Información y Documentación</p>
         </div>
       </div>
 
@@ -59,7 +62,7 @@
       </form>
 
       <div class="login-footer">
-        <a href="/" class="text-link">← Volver a la Vista de Usuario</a>
+        <a href="/" class="text-link">← Volver a la vista de usuario</a>
       </div>
     </section>
   </main>
@@ -72,7 +75,7 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="topbar-title-block">
-          <div class="topbar-logo" aria-hidden="true">IoT</div>
+          <img class="topbar-logo" src="/upb.svg" alt="Emblema de la UPB">
           <div>
             <h1 class="topbar-title">Panel de Administración IoT — Monitor de Ruido</h1>
             <div class="topbar-status-row">
@@ -89,12 +92,12 @@
             <select id="global-node-select" class="node-select" aria-label="Seleccionar nodo activo"></select>
           </label>
 
-          <div class="topbar-actions">
+          <div class="topbar-actions"><button class="theme-button" type="button" data-theme-toggle></button>
             <button id="btn-refresh" type="button" class="btn btn--ghost" title="Actualizar datos ahora">
               Actualizar
             </button>
             <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
-              Vista Usuario ↗
+              Vista de usuario ↗
             </a>
             <button id="btn-logout" type="button" class="btn btn--danger-soft">
               Cerrar sesión
@@ -114,7 +117,7 @@
             aria-selected="true"
             aria-controls="panel-monitoreo"
           >
-            Monitoreo y Gráficas
+            Resumen
           </button>
           <button
             type="button"
@@ -124,7 +127,7 @@
             aria-selected="false"
             aria-controls="panel-dispositivos"
           >
-            Dispositivos y Calibración
+            Dispositivos
           </button>
           <button
             type="button"
@@ -145,7 +148,7 @@
             aria-selected="false"
             aria-controls="panel-lecturas"
           >
-            Lecturas Crudas
+            Historial
           </button>
         </div>
       </nav>
@@ -180,7 +183,7 @@
         <section class="panel-block" aria-labelledby="heading-nodos-vivo">
           <div class="block-header">
             <div>
-              <h2 id="heading-nodos-vivo" class="block-title">Estado técnico en vivo por nodo</h2>
+              <h2 id="heading-nodos-vivo" class="block-title">Estado de los dispositivos</h2>
               <p class="block-subtitle">Haz clic en cualquier tarjeta para seleccionarlo en las gráficas y la tabla de lecturas.</p>
             </div>
           </div>
@@ -193,7 +196,7 @@
             <div class="card-header">
               <div>
                 <h2 class="card-title">Últimas 24 horas (por hora)</h2>
-                <p id="chart-24h-subtitle" class="card-subtitle">Ruido promedio, pico máximo y % de ocupación PIR.</p>
+                <p id="chart-24h-subtitle" class="card-subtitle">Ruido promedio, pico máximo y % de detecciones de movimiento.</p>
               </div>
               <span id="chart-24h-tag" class="mono-tag">—</span>
             </div>
@@ -227,7 +230,7 @@
           <div class="card-header">
             <div>
               <h2 id="heading-simulador" class="card-title">Simulador de lecturas en vivo (sin ESP32 físico)</h2>
-              <p class="card-subtitle">Inyecta una telemetría aleatoria o personalizada para validar alertas, gráficas y la Vista de Usuario al instante.</p>
+              <p class="card-subtitle">Inyecta una telemetría aleatoria o personalizada para validar alertas, gráficas y la vista de usuario al instante.</p>
             </div>
             <button id="btn-sim-random" type="button" class="btn btn--secondary">
               Enviar aleatoria realista
@@ -457,7 +460,7 @@
         <article class="surface-card">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Lecturas crudas recientes (últimas 50)</h2>
+              <h2 class="card-title">Lecturas recientes (últimas 50)</h2>
               <p id="readings-subtitle" class="card-subtitle">Historial exacto de telemetría recibida del nodo seleccionado.</p>
             </div>
             <span id="readings-count-tag" class="mono-tag">0 registros</span>
@@ -512,7 +515,7 @@
 
           <div class="field-group">
             <label for="new-ubicacion">Ubicación (<code>nombre_ubicacion</code>)</label>
-            <input id="new-ubicacion" name="nombre_ubicacion" type="text" maxlength="100" placeholder="Biblioteca - Hemeroteca" required>
+            <input id="new-ubicacion" name="nombre_ubicacion" type="text" maxlength="100" placeholder="CID - Sala principal" required>
           </div>
         </div>
 
