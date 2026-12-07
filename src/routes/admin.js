@@ -529,7 +529,7 @@ router.post('/simular', async (req, res, next) => {
       });
     }
 
-    if (process.env.USE_MOCK_DB !== 'true' || process.env.MOCK_SEED_DATA === 'false') return res.status(403).json({ok:false,error:'El simulador solo está habilitado en modo de demostración con datos de prueba.'});
+    if (process.env.USE_MOCK_DB !== 'true' || process.env.MOCK_SEED_DATA !== 'true') return res.status(403).json({ok:false,error:'El simulador solo está habilitado en modo de demostración con datos de prueba.'});
     if (!dispositivo.activo) return res.status(403).json({ok:false,error:'El dispositivo está inactivo.'});
     // Generar valores realistas para los campos omitidos
     const ruidoPromedio =
