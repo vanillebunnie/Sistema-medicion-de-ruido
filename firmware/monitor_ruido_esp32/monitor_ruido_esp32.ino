@@ -39,10 +39,10 @@
 // =============================================================================
 // PARAMETROS CONFIGURABLES (editar antes de cargar al ESP32)
 // =============================================================================
-const char* WIFI_SSID       = "NOMBRE_DE_TU_WIFI_2_4GHZ";
-const char* WIFI_PASS       = "CONTRASENA_DE_TU_WIFI";
-const char* SERVER_BASE_URL = "http://IP_DEL_SERVIDOR:3000"; // Sin diagonal final
-const char* IOT_API_KEY     = "esp32_clave_segura_2026";     // Debe coincidir con .env
+const char* WIFI_SSID       = "ALUMNOS";
+const char* WIFI_PASS       = "";
+const char* SERVER_BASE_URL = "http://172.16.1.92:3000"; // Sin diagonal final
+const char* IOT_API_KEY     = "esp32_k9m4p7x2q8v5n1r6t3w9y4z8c2b7";     // Debe coincidir con .env
 const char* CODIGO_NODO     = "ESP32-BIBLIO-01";             // Debe existir en PostgreSQL
 
 // =============================================================================
