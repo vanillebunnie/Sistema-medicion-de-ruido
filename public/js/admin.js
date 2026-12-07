@@ -1400,7 +1400,9 @@
     const ink = style.getPropertyValue('--cid-muted').trim();
     const grid = style.getPropertyValue('--cid-track').trim();
     const blue = style.getPropertyValue('--cid-blue').trim();
-    const warn = style.getPropertyValue('--cid-warn').trim();
+    const warn = style.getPropertyValue('--cid-chart-peak').trim();
+    const orange = style.getPropertyValue('--cid-orange').trim();
+    const movement = style.getPropertyValue('--cid-chart-movement').trim();
     if (window.Chart) { window.Chart.defaults.color = ink; window.Chart.defaults.borderColor = grid; }
     for (const chart of [estado.chart24h, estado.chart7d]) {
       if (!chart) continue;
@@ -1409,7 +1411,8 @@
       const a = chart.data.datasets;
       a[0].borderColor = blue;
       a[1].borderColor = warn;
-      if (chart === estado.chart7d) { a[0].backgroundColor=blue; a[1].backgroundColor=warn; a[2].borderColor=ink; a[2].backgroundColor=ink; }
+      if (chart === estado.chart7d) { a[0].backgroundColor=blue; a[1].backgroundColor=orange; a[2].borderColor=ink; a[2].backgroundColor=ink; }
+      if (chart === estado.chart24h) { a[2].borderColor=movement; a[2].backgroundColor=movement+'38'; }
       chart.update('none');
     }
   }
