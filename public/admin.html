@@ -132,6 +132,7 @@
           >
             Historial
           </button>
+        <button type="button" role="tab" class="nav-tab" data-tab="eventos" aria-selected="false" aria-controls="panel-eventos">Eventos</button>
         <button type="button" role="tab" class="nav-tab" data-tab="cuenta" aria-selected="false" aria-controls="panel-cuenta">Mi cuenta</button>
 </div>
       </nav>
@@ -470,7 +471,20 @@
             No existen lecturas registradas para el nodo seleccionado.
           </div>
         </article>
-      </section><section id="panel-cuenta" class="tab-panel" role="tabpanel" hidden>
+      </section><section id="panel-eventos" class="tab-panel" role="tabpanel" aria-label="Eventos" hidden>
+<section class="surface-card"><div class="card-header"><div><h2 class="card-title">Eventos del CID</h2><p class="card-subtitle">Organiza las actividades y comunica a los estudiantes cómo podrían afectar su visita.</p></div><button id="event-new" class="btn btn--primary" type="button">Registrar evento</button></div>
+<p id="event-list-status" role="status" class="card-subtitle"></p><div id="event-list" class="event-list"></div></section>
+<section id="event-editor" class="surface-card" hidden><h2 id="event-editor-title" class="card-title">Registrar evento</h2><p class="card-subtitle">Las fechas y horas corresponden a Quintana Roo.</p>
+<form id="event-form" class="account-form event-form"><div class="field-group"><label for="event-title">Nombre del evento</label><input id="event-title" type="text" required maxlength="120"></div>
+<div class="form-grid form-grid--2"><div class="field-group"><label for="event-start">Inicio</label><input id="event-start" type="datetime-local" required></div><div class="field-group"><label for="event-end">Término</label><input id="event-end" type="datetime-local" required></div>
+<div class="field-group"><label for="event-place">Espacio</label><select id="event-place"><option>Sala principal</option><option>Cubículo 1</option><option>Cubículo 2</option><option>Todo el CID</option></select></div>
+<div class="field-group"><label for="event-impact">Impacto sonoro esperado</label><select id="event-impact"><option>Bajo</option><option>Moderado</option><option>Alto</option><option selected>Desconocido</option></select></div>
+<div class="field-group"><label for="event-access">Acceso durante el evento</label><select id="event-access"><option>Sin restricciones</option><option>Acceso parcial</option><option>Reservado para el evento</option></select></div>
+<div class="field-group"><label for="event-state">Estado de publicación</label><select id="event-state"><option value="borrador">Borrador</option><option value="publicado">Publicado</option><option value="cancelado">Cancelado</option></select></div></div>
+<div class="field-group"><label for="event-description">Información adicional (opcional)</label><textarea id="event-description" maxlength="1000" rows="3"></textarea></div>
+<p class="inline-alert inline-alert--danger" id="event-error" role="alert" hidden></p><div class="form-actions"><button type="button" id="event-close" class="btn btn--secondary">Descartar</button><button type="submit" id="event-save" class="btn btn--primary">Guardar evento</button></div></form></section>
+</section>
+<section id="panel-cuenta" class="tab-panel" role="tabpanel" hidden>
   <section class="surface-card account-card"><h2 class="card-title">Credenciales de acceso</h2><p class="card-subtitle">Modifica tu usuario o contraseña. Al guardar, se cerrarán las sesiones anteriores.</p>
   <form id="account-form" class="account-form">
     <div class="field-group"><label for="account-user">Usuario</label><input id="account-user" type="text" autocomplete="username" minlength="3" maxlength="64" required></div>
