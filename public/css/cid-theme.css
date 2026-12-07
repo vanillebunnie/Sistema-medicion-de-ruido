@@ -7,3 +7,7 @@
 :root{--cid-field:#fff;--cid-field-border:#b9c9df;--cid-orange:#efaa54;--cid-orange-ink:#ad560a;--cid-chart-green:#d7f2e4;--cid-chart-warn:#ffe4b7;--cid-chart-red:#fbdde4;--cid-chart-line:#193b78;--cid-chart-movement:#7566c5;--cid-chart-peak:#b45b12}
 :root[data-theme="dark"]{--cid-field:#324967;--cid-field-border:#7188a7;--cid-orange:#ffc276;--cid-orange-ink:#ffca80;--cid-chart-green:#21684f;--cid-chart-warn:#805126;--cid-chart-red:#833c53;--cid-chart-line:#ecf4ff;--cid-chart-movement:#a99aef;--cid-chart-peak:#ffc276}
 .cid-brand img.upb-emblem,.topbar img.upb-emblem{filter:none;background:transparent;box-shadow:none}.theme-button{border-radius:14px;width:38px;height:38px;min-width:38px;min-height:38px;padding:8px}.theme-button svg{width:20px;height:20px}@media(max-width:700px){.theme-button{width:44px;height:44px;min-width:44px;min-height:44px}}
+
+/* Paleta administrativa estable, independiente del tamaño del viewport. */
+:root{--admin-chart-blue:#61a8d7;--admin-chart-orange:#f6a36a;--admin-chart-blue-line:#2479b1;--admin-chart-orange-line:#b95818;--admin-chart-picos:#53637a;--admin-chart-movement:#7566c5}
+:root[data-theme="dark"]{--admin-chart-blue:#79bce8;--admin-chart-orange:#ffb47f;--admin-chart-blue-line:#9ed4fa;--admin-chart-orange-line:#ffc295;--admin-chart-picos:#e3eaf5;--admin-chart-movement:#b5a4ff}
