@@ -1,0 +1,18 @@
+{
+  "name": "monitor-ruido-iot",
+  "version": "1.0.0",
+  "description": "Sistema IoT para monitoreo de ruido ambiental (KY-037) y ocupacion (HC-SR501) con ESP32, Node.js, Express y PostgreSQL",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.1"
+  }
+}

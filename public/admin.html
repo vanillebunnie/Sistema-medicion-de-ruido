@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Panel de administración técnica IoT para monitoreo de ruido ambiental (KY-037) y ocupación PIR (HC-SR501) con ESP32.">
+  <title>Panel de Administración IoT — Monitor de Ruido</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <!-- ======================================================================
+       PANTALLA DE ACCESO (LOGIN INTEGRADO)
+       ====================================================================== -->
+  <main id="login-view" class="login-view">
+    <section class="login-card" aria-labelledby="login-title">
+      <div class="login-brand">
+        <div class="login-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1 id="login-title" class="login-title">Panel de Administración IoT</h1>
+          <p class="login-subtitle">Monitor de Ruido Ambiental y Ocupación</p>
+        </div>
+      </div>
+
+      <div id="login-alert" class="inline-alert inline-alert--warning" role="alert" hidden></div>
+
+      <form id="login-form" class="login-form" novalidate>
+        <div class="field-group">
+          <label for="login-usuario">Usuario</label>
+          <input
+            id="login-usuario"
+            name="usuario"
+            type="text"
+            autocomplete="username"
+            placeholder="admin"
+            required
+          >
+        </div>
+
+        <div class="field-group">
+          <label for="login-password">Contraseña</label>
+          <input
+            id="login-password"
+            name="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="••••••••"
+            required
+          >
+        </div>
+
+        <button id="login-submit" type="submit" class="btn btn--primary btn--full">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <div class="login-footer">
+        <a href="/" class="text-link">← Volver a la Vista de Usuario</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       PANEL ADMINISTRATIVO (VISIBLE TRAS AUTENTICARSE)
+       ====================================================================== -->
+  <div id="dashboard-view" class="admin-shell" hidden>
+    <!-- Encabezado técnico y barra de estado -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-title-block">
+          <div class="topbar-logo" aria-hidden="true">IoT</div>
+          <div>
+            <h1 class="topbar-title">Panel de Administración IoT — Monitor de Ruido</h1>
+            <div class="topbar-status-row">
+              <span id="db-mode-badge" class="mode-badge mode-badge--neutral">Modo: —</span>
+              <span id="sync-time" class="sync-time">Sincronizando…</span>
+              <span id="admin-user-label" class="admin-user-pill"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <label class="node-selector-wrap" for="global-node-select">
+            <span class="node-selector-label">Nodo activo</span>
+            <select id="global-node-select" class="node-select" aria-label="Seleccionar nodo activo"></select>
+          </label>
+
+          <div class="topbar-actions">
+            <button id="btn-refresh" type="button" class="btn btn--ghost" title="Actualizar datos ahora">
+              Actualizar
+            </button>
+            <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
+              Vista Usuario ↗
+            </a>
+            <button id="btn-logout" type="button" class="btn btn--danger-soft">
+              Cerrar sesión
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navegación principal por pestañas -->
+      <nav class="admin-nav" aria-label="Secciones del panel administrativo">
+        <div class="admin-nav-inner" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            class="nav-tab nav-tab--active"
+            data-tab="monitoreo"
+            aria-selected="true"
+            aria-controls="panel-monitoreo"
+          >
+            Monitoreo y Gráficas
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="nav-tab"
+            data-tab="dispositivos"
+            aria-selected="false"
+            aria-controls="panel-dispositivos"
+          >
+            Dispositivos y Calibración
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="nav-tab"
+            data-tab="alertas"
+            aria-selected="false"
+            aria-controls="panel-alertas"
+          >
+            Alertas
+            <span id="tab-alerts-badge" class="nav-badge" hidden>0</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            class="nav-tab"
+            data-tab="lecturas"
+            aria-selected="false"
+            aria-controls="panel-lecturas"
+          >
+            Lecturas Crudas
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="admin-main">
+      <!-- ==================================================================
+           PESTAÑA 1: MONITOREO EN VIVO, GRÁFICAS Y SIMULADOR
+           ================================================================== -->
+      <section id="panel-monitoreo" class="tab-panel" role="tabpanel">
+        <!-- Resumen global compacto -->
+        <div class="kpi-strip" aria-label="Indicadores globales">
+          <article class="kpi-card">
+            <span class="kpi-label">Nodos registrados</span>
+            <strong id="kpi-total-nodos" class="kpi-value mono">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Nodos activos</span>
+            <strong id="kpi-nodos-activos" class="kpi-value mono">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">En alerta de ruido</span>
+            <strong id="kpi-nodos-alerta" class="kpi-value mono">—</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-label">Alertas pendientes</span>
+            <strong id="kpi-alertas-pendientes" class="kpi-value mono">—</strong>
+          </article>
+        </div>
+
+        <!-- A. Tarjetas técnicas en vivo -->
+        <section class="panel-block" aria-labelledby="heading-nodos-vivo">
+          <div class="block-header">
+            <div>
+              <h2 id="heading-nodos-vivo" class="block-title">Estado técnico en vivo por nodo</h2>
+              <p class="block-subtitle">Haz clic en cualquier tarjeta para seleccionarlo en las gráficas y la tabla de lecturas.</p>
+            </div>
+          </div>
+          <div id="live-nodes-grid" class="nodes-grid"></div>
+        </section>
+
+        <!-- B. Gráficas estadísticas técnicas con Chart.js -->
+        <section class="charts-grid" aria-label="Gráficas estadísticas técnicas">
+          <article class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Últimas 24 horas (por hora)</h2>
+                <p id="chart-24h-subtitle" class="card-subtitle">Ruido promedio, pico máximo y % de ocupación PIR.</p>
+              </div>
+              <span id="chart-24h-tag" class="mono-tag">—</span>
+            </div>
+            <div id="chart-24h-wrap" class="chart-box">
+              <canvas id="chart-24h"></canvas>
+            </div>
+            <div id="chart-24h-empty" class="empty-box" hidden>
+              Sin registros horarios disponibles para el nodo seleccionado en las últimas 24 horas.
+            </div>
+          </article>
+
+          <article class="surface-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Comparativa últimos 7 días</h2>
+                <p id="chart-7d-subtitle" class="card-subtitle">Promedio diario, pico máximo y total de picos de ruido.</p>
+              </div>
+              <span id="chart-7d-tag" class="mono-tag">—</span>
+            </div>
+            <div id="chart-7d-wrap" class="chart-box">
+              <canvas id="chart-7d"></canvas>
+            </div>
+            <div id="chart-7d-empty" class="empty-box" hidden>
+              Sin resumen diario disponible para el nodo seleccionado en los últimos 7 días.
+            </div>
+          </article>
+        </section>
+
+        <!-- D. Simulador de lecturas en vivo -->
+        <section class="surface-card simulator-card" aria-labelledby="heading-simulador">
+          <div class="card-header">
+            <div>
+              <h2 id="heading-simulador" class="card-title">Simulador de lecturas en vivo (sin ESP32 físico)</h2>
+              <p class="card-subtitle">Inyecta una telemetría aleatoria o personalizada para validar alertas, gráficas y la Vista de Usuario al instante.</p>
+            </div>
+            <button id="btn-sim-random" type="button" class="btn btn--secondary">
+              Enviar aleatoria realista
+            </button>
+          </div>
+
+          <form id="sim-form" class="sim-form" novalidate>
+            <div class="sim-grid">
+              <div class="field-group">
+                <label for="sim-dispositivo">Nodo destino</label>
+                <select id="sim-dispositivo" name="dispositivo_id" required></select>
+              </div>
+
+              <div class="field-group">
+                <label for="sim-promedio">Ruido promedio (0–100)</label>
+                <input id="sim-promedio" name="ruido_promedio" type="number" min="0" max="100" step="0.1" value="65.5" required>
+              </div>
+
+              <div class="field-group">
+                <label for="sim-maximo">Ruido máximo (0–100)</label>
+                <input id="sim-maximo" name="ruido_maximo" type="number" min="0" max="100" step="1" value="78" required>
+              </div>
+
+              <div class="field-group">
+                <label for="sim-picos">Picos de ruido (&ge; 0)</label>
+                <input id="sim-picos" name="picos_ruido" type="number" min="0" max="999" step="1" value="4" required>
+              </div>
+
+              <div class="field-group">
+                <label for="sim-movimiento">Sensor PIR (ocupación)</label>
+                <select id="sim-movimiento" name="movimiento">
+                  <option value="true">Ocupado (true)</option>
+                  <option value="false">Vacío (false)</option>
+                </select>
+              </div>
+
+              <div class="field-group field-group--action">
+                <button id="btn-sim-manual" type="submit" class="btn btn--primary btn--full">
+                  Enviar lectura manual
+                </button>
+              </div>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 2: CONFIGURACIÓN REMOTA DE SENSORES Y NODOS
+           ================================================================== -->
+      <section id="panel-dispositivos" class="tab-panel" role="tabpanel" hidden>
+        <div class="devices-layout">
+          <!-- Lista de nodos registrados -->
+          <aside class="surface-card devices-list-card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Nodos registrados</h2>
+                <p class="card-subtitle">Selecciona un nodo para editar su configuración remota.</p>
+              </div>
+            </div>
+
+            <button id="btn-open-new-device" type="button" class="btn btn--primary btn--full">
+              + Registrar nuevo nodo
+            </button>
+
+            <div id="devices-list" class="devices-list"></div>
+          </aside>
+
+          <!-- Formulario de configuración remota del nodo seleccionado -->
+          <article class="surface-card device-editor-card">
+            <div class="card-header">
+              <div>
+                <h2 id="editor-title" class="card-title">Configuración remota del nodo</h2>
+                <p id="editor-subtitle" class="card-subtitle">
+                  Los cambios se guardan en la base de datos y el ESP32 los adopta en su siguiente envío.
+                </p>
+              </div>
+              <span id="editor-code-badge" class="mono-tag">—</span>
+            </div>
+
+            <div id="config-dirty-banner" class="inline-alert inline-alert--info" hidden>
+              Tienes cambios sin guardar. La actualización automática no sobrescribirá tu edición.
+            </div>
+
+            <div id="config-error-box" class="inline-alert inline-alert--danger" role="alert" hidden></div>
+
+            <form id="device-config-form" class="config-form" novalidate>
+              <input id="cfg-id" type="hidden">
+
+              <!-- 1. Identificación -->
+              <fieldset class="config-section">
+                <legend>1. Identificación</legend>
+                <div class="form-grid form-grid--2">
+                  <div class="field-group">
+                    <label for="cfg-ubicacion">Ubicación (<code>nombre_ubicacion</code>)</label>
+                    <input id="cfg-ubicacion" name="nombre_ubicacion" type="text" maxlength="100" required>
+                  </div>
+
+                  <div class="field-group field-group--toggle">
+                    <span class="toggle-title">Estado operativo (<code>activo</code>)</span>
+                    <label class="switch-label" for="cfg-activo">
+                      <input id="cfg-activo" name="activo" type="checkbox" class="switch-input">
+                      <span class="switch-track" aria-hidden="true"></span>
+                      <span id="cfg-activo-text" class="switch-text">Activo</span>
+                    </label>
+                  </div>
+                </div>
+
+                <div class="field-group">
+                  <label for="cfg-descripcion">Descripción (<code>descripcion</code>)</label>
+                  <textarea id="cfg-descripcion" name="descripcion" rows="2" placeholder="Descripción del espacio o ubicación física del nodo"></textarea>
+                </div>
+              </fieldset>
+
+              <!-- 2. Tiempos de medición del ESP32 -->
+              <fieldset class="config-section">
+                <legend>2. Tiempos de medición del ESP32</legend>
+                <div class="form-grid form-grid--2">
+                  <div class="field-group">
+                    <label for="cfg-intervalo">Intervalo de envío (<code>intervalo_envio_seg</code>)</label>
+                    <input id="cfg-intervalo" name="intervalo_envio_seg" type="number" min="5" max="3600" step="1" required>
+                    <small class="field-help">Rango válido: 5 a 3600 segundos.</small>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="cfg-ventana">Ventana de muestreo (<code>ventana_muestreo_ms</code>)</label>
+                    <input id="cfg-ventana" name="ventana_muestreo_ms" type="number" min="20" max="500" step="1" required>
+                    <small class="field-help">Rango válido: 20 a 500 milisegundos.</small>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- 3. Umbrales de alerta -->
+              <fieldset class="config-section">
+                <legend>3. Umbrales de alerta (escala 0–100%)</legend>
+                <div class="form-grid form-grid--2">
+                  <div class="field-group">
+                    <label for="cfg-umbral-medio">Umbral ruido medio (<code>umbral_ruido_medio</code>)</label>
+                    <input id="cfg-umbral-medio" name="umbral_ruido_medio" type="number" min="0" max="99" step="1" required>
+                    <small class="field-help">Por encima de este valor pasa a estado MEDIO.</small>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="cfg-umbral-alto">Umbral ruido alto (<code>umbral_ruido_alto</code>)</label>
+                    <input id="cfg-umbral-alto" name="umbral_ruido_alto" type="number" min="1" max="100" step="1" required>
+                    <small class="field-help">Debe ser estrictamente mayor que el umbral medio.</small>
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- 4. Calibración del micrófono KY-037 (ADC) -->
+              <fieldset class="config-section">
+                <legend>4. Calibración del micrófono KY-037 (ADC 12-bit)</legend>
+                <div class="form-grid form-grid--2">
+                  <div class="field-group">
+                    <label for="cfg-pico-base">Pico silencio base (<code>pico_silencio_base</code>)</label>
+                    <input id="cfg-pico-base" name="pico_silencio_base" type="number" min="0" max="4094" step="1" required>
+                    <small class="field-help">Amplitud pico a pico mínima en silencio (&ge; 0).</small>
+                  </div>
+
+                  <div class="field-group">
+                    <label for="cfg-pico-fuerte">Pico ruido fuerte (<code>pico_ruido_fuerte</code>)</label>
+                    <input id="cfg-pico-fuerte" name="pico_ruido_fuerte" type="number" min="1" max="4095" step="1" required>
+                    <small class="field-help">Amplitud máxima de referencia (mayor que silencio base).</small>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-actions">
+                <button id="btn-config-reset" type="button" class="btn btn--secondary">
+                  Descartar cambios
+                </button>
+                <button id="btn-config-save" type="submit" class="btn btn--primary">
+                  Guardar configuración remota
+                </button>
+              </div>
+            </form>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 3: GESTIÓN DE ALERTAS
+           ================================================================== -->
+      <section id="panel-alertas" class="tab-panel" role="tabpanel" hidden>
+        <article class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Gestión de alertas de ruido</h2>
+              <p class="card-subtitle">Incidencias registradas automáticamente por superación de umbrales o picos frecuentes.</p>
+            </div>
+            <div class="segmented-control" role="group" aria-label="Filtrar alertas">
+              <button id="filter-alerts-pending" type="button" class="seg-btn seg-btn--active" data-filter="pending">
+                Solo pendientes
+              </button>
+              <button id="filter-alerts-all" type="button" class="seg-btn" data-filter="all">
+                Todas
+              </button>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fecha y hora</th>
+                  <th>Zona / Nodo</th>
+                  <th>Tipo</th>
+                  <th>Mensaje</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="alerts-empty" class="empty-box" hidden>
+            No hay alertas para mostrar con el filtro actual.
+          </div>
+        </article>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 4: TABLA DE LECTURAS CRUDAS RECIENTES
+           ================================================================== -->
+      <section id="panel-lecturas" class="tab-panel" role="tabpanel" hidden>
+        <article class="surface-card">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Lecturas crudas recientes (últimas 50)</h2>
+              <p id="readings-subtitle" class="card-subtitle">Historial exacto de telemetría recibida del nodo seleccionado.</p>
+            </div>
+            <span id="readings-count-tag" class="mono-tag">0 registros</span>
+          </div>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Fecha / Hora exacta</th>
+                  <th>Nodo</th>
+                  <th>Ruido promedio</th>
+                  <th>Ruido máximo</th>
+                  <th>Picos</th>
+                  <th>Movimiento PIR</th>
+                </tr>
+              </thead>
+              <tbody id="readings-tbody"></tbody>
+            </table>
+          </div>
+
+          <div id="readings-empty" class="empty-box" hidden>
+            No existen lecturas registradas para el nodo seleccionado.
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       MODAL PARA REGISTRAR NUEVO NODO (POST /api/admin/dispositivos)
+       ====================================================================== -->
+  <div id="new-device-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-new-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modal-new-title" class="card-title">Registrar nuevo nodo ESP32</h2>
+          <p class="card-subtitle">Da de alta una nueva zona con sus parámetros iniciales de medición y calibración.</p>
+        </div>
+        <button id="btn-close-modal" type="button" class="icon-close" aria-label="Cerrar ventana">×</button>
+      </div>
+
+      <div id="new-device-error" class="inline-alert inline-alert--danger" role="alert" hidden></div>
+
+      <form id="new-device-form" class="config-form" novalidate>
+        <div class="form-grid form-grid--2">
+          <div class="field-group">
+            <label for="new-codigo">Código de nodo (<code>codigo_nodo</code>)</label>
+            <input id="new-codigo" name="codigo_nodo" type="text" maxlength="40" placeholder="ESP32-BIBLIO-03" required>
+          </div>
+
+          <div class="field-group">
+            <label for="new-ubicacion">Ubicación (<code>nombre_ubicacion</code>)</label>
+            <input id="new-ubicacion" name="nombre_ubicacion" type="text" maxlength="100" placeholder="Biblioteca - Hemeroteca" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="new-descripcion">Descripción</label>
+          <textarea id="new-descripcion" name="descripcion" rows="2" placeholder="Descripción breve de la zona monitoreada"></textarea>
+        </div>
+
+        <div class="form-grid form-grid--2">
+          <div class="field-group">
+            <label for="new-intervalo">Intervalo de envío (5–3600 s)</label>
+            <input id="new-intervalo" name="intervalo_envio_seg" type="number" min="5" max="3600" value="60" required>
+          </div>
+
+          <div class="field-group">
+            <label for="new-ventana">Ventana muestreo (20–500 ms)</label>
+            <input id="new-ventana" name="ventana_muestreo_ms" type="number" min="20" max="500" value="50" required>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--2">
+          <div class="field-group">
+            <label for="new-umbral-medio">Umbral medio (0–99)</label>
+            <input id="new-umbral-medio" name="umbral_ruido_medio" type="number" min="0" max="99" value="40" required>
+          </div>
+
+          <div class="field-group">
+            <label for="new-umbral-alto">Umbral alto (1–100)</label>
+            <input id="new-umbral-alto" name="umbral_ruido_alto" type="number" min="1" max="100" value="70" required>
+          </div>
+        </div>
+
+        <div class="form-grid form-grid--2">
+          <div class="field-group">
+            <label for="new-pico-base">Pico silencio base (ADC)</label>
+            <input id="new-pico-base" name="pico_silencio_base" type="number" min="0" max="4094" value="80" required>
+          </div>
+
+          <div class="field-group">
+            <label for="new-pico-fuerte">Pico ruido fuerte (ADC)</label>
+            <input id="new-pico-fuerte" name="pico_ruido_fuerte" type="number" min="1" max="4095" value="1800" required>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button id="btn-cancel-modal" type="button" class="btn btn--secondary">Cancelar</button>
+          <button id="btn-create-device" type="submit" class="btn btn--primary">Registrar nodo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Contenedor de notificaciones toast -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>
