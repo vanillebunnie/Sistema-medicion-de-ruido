@@ -303,8 +303,8 @@
               <input id="cfg-id" type="hidden">
 
               <!-- 1. Identificación -->
-              <fieldset class="config-section">
-                <legend>1. Identificación</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-1">
+                <h3 id="config-group-1" class="config-section-title">1. Identificación</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-ubicacion">Ubicación (<code>nombre_ubicacion</code>)</label>
@@ -325,11 +325,11 @@
                   <label for="cfg-descripcion">Descripción (<code>descripcion</code>)</label>
                   <textarea id="cfg-descripcion" name="descripcion" rows="2" placeholder="Descripción del espacio o ubicación física del nodo"></textarea>
                 </div>
-              </fieldset>
+              </div>
 
               <!-- 2. Tiempos de medición del ESP32 -->
-              <fieldset class="config-section">
-                <legend>2. Tiempos de medición del ESP32</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-2">
+                <h3 id="config-group-2" class="config-section-title">2. Tiempos de medición del ESP32</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-intervalo">Intervalo de envío (<code>intervalo_envio_seg</code>)</label>
@@ -343,11 +343,11 @@
                     <small class="field-help">Rango válido: 20 a 500 milisegundos.</small>
                   </div>
                 </div>
-              </fieldset>
+              </div>
 
               <!-- 3. Umbrales de alerta -->
-              <fieldset class="config-section">
-                <legend>3. Umbrales de alerta (escala 0–100%)</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-3">
+                <h3 id="config-group-3" class="config-section-title">3. Umbrales de alerta (escala 0–100)</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-umbral-medio">Umbral ruido medio (<code>umbral_ruido_medio</code>)</label>
@@ -361,11 +361,11 @@
                     <small class="field-help">Debe ser estrictamente mayor que el umbral medio.</small>
                   </div>
                 </div>
-              </fieldset>
+              </div>
 
               <!-- 4. Calibración del micrófono KY-037 (ADC) -->
-              <fieldset class="config-section">
-                <legend>4. Calibración del micrófono KY-037 (ADC 12-bit)</legend>
+              <div class="config-section" role="group" aria-labelledby="config-group-4">
+                <h3 id="config-group-4" class="config-section-title">4. Calibración del micrófono KY-037 (ADC 12-bit)</h3>
                 <div class="form-grid form-grid--2">
                   <div class="field-group">
                     <label for="cfg-pico-base">Pico silencio base (<code>pico_silencio_base</code>)</label>
@@ -379,7 +379,7 @@
                     <small class="field-help">Amplitud máxima de referencia (mayor que silencio base).</small>
                   </div>
                 </div>
-              </fieldset>
+              </div>
 
               <div class="form-actions">
                 <button id="btn-config-reset" type="button" class="btn btn--secondary">
