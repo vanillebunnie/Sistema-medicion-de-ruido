@@ -484,7 +484,7 @@
         datasets: [
           {
             type: 'line',
-            label: 'Ruido promedio (%)',
+            label: 'Ruido promedio (0–100)',
             data: promedios,
             borderColor: '#0284c7',
             backgroundColor: 'rgba(2, 132, 199, 0.14)',
@@ -495,7 +495,7 @@
           },
           {
             type: 'line',
-            label: 'Pico máximo (%)',
+            label: 'Pico máximo (0–100)',
             data: maximos,
             borderColor: '#f97316',
             backgroundColor: 'transparent',
@@ -524,26 +524,27 @@
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 12, font: { size: 11 } },
+            labels: { boxWidth: 12, font: { size: 14 } },
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { maxRotation: 0, autoSkipPadding: 10, font: { size: 11 } },
+            ticks: { maxRotation: 0, autoSkipPadding: 10, font: { size: 14 } },
           },
           y: {
             min: 0,
             max: 100,
             ticks: {
               stepSize: 20,
-              font: { size: 11 },
-              callback: (v) => `${v}%`,
+              font: { size: 14 },
+              callback: (v) => String(v),
             },
           },
         },
       },
     });
+    aplicarTemaGraficas();
   }
 
   function renderizarGrafica7d(datos) {
@@ -579,7 +580,7 @@
         datasets: [
           {
             type: 'bar',
-            label: 'Promedio diario (%)',
+            label: 'Promedio diario (0–100)',
             data: promedios,
             backgroundColor: 'rgba(2, 132, 199, 0.72)',
             borderRadius: 5,
@@ -588,7 +589,7 @@
           },
           {
             type: 'bar',
-            label: 'Pico máximo (%)',
+            label: 'Pico máximo (0–100)',
             data: maximos,
             backgroundColor: 'rgba(249, 115, 22, 0.72)',
             borderRadius: 5,
@@ -616,33 +617,34 @@
         plugins: {
           legend: {
             position: 'bottom',
-            labels: { boxWidth: 12, font: { size: 11 } },
+            labels: { boxWidth: 12, font: { size: 14 } },
           },
         },
         scales: {
           x: {
             grid: { display: false },
-            ticks: { font: { size: 11 } },
+            ticks: { font: { size: 14 } },
           },
           y: {
             type: 'linear',
             position: 'left',
             min: 0,
             max: 100,
-            title: { display: true, text: 'Ruido (%)', font: { size: 11 } },
-            ticks: { callback: (v) => `${v}%`, font: { size: 11 } },
+            title: { display: true, text: 'Ruido (%)', font: { size: 14 } },
+            ticks: { callback: (v) => `${v}%`, font: { size: 14 } },
           },
           y1: {
             type: 'linear',
             position: 'right',
             beginAtZero: true,
             grid: { drawOnChartArea: false },
-            title: { display: true, text: 'Total picos', font: { size: 11 } },
-            ticks: { precision: 0, font: { size: 11 } },
+            title: { display: true, text: 'Total picos', font: { size: 14 } },
+            ticks: { precision: 0, font: { size: 14 } },
           },
         },
       },
     });
+    aplicarTemaGraficas();
   }
 
   // ==========================================================================
@@ -1364,5 +1366,25 @@
     }
   }
 
+  function aplicarTemaGraficas() {
+    const style = getComputedStyle(document.documentElement);
+    const ink = style.getPropertyValue('--cid-muted').trim();
+    const grid = style.getPropertyValue('--cid-track').trim();
+    const blue = style.getPropertyValue('--cid-blue').trim();
+    const warn = style.getPropertyValue('--cid-warn').trim();
+    if (window.Chart) { window.Chart.defaults.color = ink; window.Chart.defaults.borderColor = grid; }
+    for (const chart of [estado.chart24h, estado.chart7d]) {
+      if (!chart) continue;
+      for (const axis of Object.values(chart.options.scales)) { axis.ticks.color = ink; axis.grid.color = grid; }
+      chart.options.plugins.legend.labels.color = ink;
+      const a = chart.data.datasets;
+      a[0].borderColor = blue;
+      a[1].borderColor = warn;
+      if (chart === estado.chart7d) { a[0].backgroundColor=blue; a[1].backgroundColor=warn; a[2].borderColor=ink; a[2].backgroundColor=ink; }
+      chart.update('none');
+    }
+  }
+  document.addEventListener('cid-theme-change', aplicarTemaGraficas);
+  aplicarTemaGraficas();
   inicializar();
 })();
