@@ -67,12 +67,12 @@ function validarConfigDispositivo(datos, { requerirCodigo = false } = {}) {
     errores.push('ventana_muestreo_ms debe ser un entero entre 20 y 500.');
   }
 
-  if (!Number.isInteger(datos.pico_silencio_base) || datos.pico_silencio_base < 0) {
-    errores.push('pico_silencio_base debe ser un entero mayor o igual a 0.');
+  if (!Number.isInteger(datos.pico_silencio_base) || datos.pico_silencio_base < 0 || datos.pico_silencio_base > 4094) {
+    errores.push('pico_silencio_base debe ser un entero entre 0 y 4094.');
   }
 
-  if (!Number.isInteger(datos.pico_ruido_fuerte)) {
-    errores.push('pico_ruido_fuerte debe ser un número entero.');
+  if (!Number.isInteger(datos.pico_ruido_fuerte) || datos.pico_ruido_fuerte < 1 || datos.pico_ruido_fuerte > 4095) {
+    errores.push('pico_ruido_fuerte debe ser un entero entre 1 y 4095.');
   }
 
   if (
@@ -537,6 +537,8 @@ router.post('/simular', async (req, res, next) => {
       });
     }
 
+    if (process.env.USE_MOCK_DB !== 'true') return res.status(403).json({ok:false,error:'El simulador solo está habilitado en modo de demostración.'});
+    if (!dispositivo.activo) return res.status(403).json({ok:false,error:'El dispositivo está inactivo.'});
     // Generar valores realistas para los campos omitidos
     const ruidoPromedio =
       body.ruido_promedio !== undefined
@@ -562,6 +564,7 @@ router.post('/simular', async (req, res, next) => {
       });
     }
 
+    if (ruidoPromedio > ruidoMaximo) return res.status(400).json({ok:false,error:'El ruido máximo no puede ser inferior al promedio.'});
     const picosRuido =
       body.picos_ruido !== undefined
         ? body.picos_ruido
