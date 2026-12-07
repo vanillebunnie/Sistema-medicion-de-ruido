@@ -53,6 +53,7 @@
       alertas: document.getElementById('panel-alertas'),
       lecturas: document.getElementById('panel-lecturas'),
       cuenta: document.getElementById('panel-cuenta'),
+      eventos: document.getElementById('panel-eventos'),
     },
     tabAlertsBadge: document.getElementById('tab-alerts-badge'),
 
@@ -233,6 +234,9 @@
     el.newDeviceModal.hidden = true;
     el.loginView.hidden = false;
     el.loginPassword.value = '';
+    closeEventEditor();
+    ++eventRequest;
+    eventEl('event-list').replaceChildren();
     document.getElementById('account-form').reset();
     document.getElementById('account-error').hidden=true;
     cambiarPestana('monitoreo');
@@ -947,6 +951,7 @@
       panel.hidden = key !== tabId;
     });
 
+    if (tabId === 'eventos') cargarEventos();
     if (tabId === 'cuenta') {
       const userField=document.getElementById('account-user');
       userField.value=estado.usuario||'';
@@ -1394,6 +1399,51 @@
       el.dashboardView.hidden = true;
     }
   }
+
+
+  // Agenda: los datos de eventos nunca se insertan como HTML.
+  const eventEl=id=>document.getElementById(id);
+  let eventEditing=null, eventRequest=0, eventSaving=false;
+  const eventFormat=new Intl.DateTimeFormat('es-MX',{timeZone:'America/Cancun',dateStyle:'medium',timeStyle:'short'});
+  const eventLocal=iso=>new Date(Date.parse(iso)-5*3600000).toISOString().slice(0,16);
+  const eventNode=(tag,txt,cls)=>{const node=document.createElement(tag);node.textContent=txt;if(cls)node.className=cls;return node;};
+  function closeEventEditor(){eventEditing=null;eventEl('event-form').reset();eventEl('event-editor').hidden=true;eventEl('event-error').hidden=true;}
+  function editEvent(e=null){
+    if(eventSaving)return;
+    eventEditing=e?.id??null;eventEl('event-form').reset();eventEl('event-error').hidden=true;
+    eventEl('event-editor-title').textContent=e?'Editar evento':'Registrar evento';
+    if(e){for(const [field,value] of Object.entries({title:e.titulo,start:eventLocal(e.inicio),end:eventLocal(e.fin),place:e.espacio,impact:e.impacto,access:e.acceso,state:e.estado,description:e.descripcion}))eventEl('event-'+field).value=value;}
+    eventEl('event-editor').hidden=false;eventEl('event-title').focus();
+  }
+  async function cargarEventos(){
+    const request=++eventRequest;
+    try{
+      const data=await fetchAdmin('/api/admin/eventos');
+      if(request!==eventRequest||!estado.token)return;
+      const root=eventEl('event-list'), eventos=data.eventos||[];
+      root.replaceChildren();eventEl('event-list-status').textContent=eventos.length?'':'Todavía no hay eventos registrados.';
+      for(const e of eventos){
+        const row=eventNode('article','','event-item'), head=eventNode('div','','event-item-head'), title=eventNode('h3',e.titulo), badge=eventNode('span',e.estado==='publicado'?(Date.parse(e.fin)<=Date.now()?'Finalizado':'Publicado'):e.estado==='cancelado'?'Cancelado':'Borrador','event-status event-status-'+e.estado);
+        head.append(title,badge);row.append(head,eventNode('p',eventFormat.format(new Date(e.inicio))+' – '+eventFormat.format(new Date(e.fin)),'event-meta'),eventNode('p',e.espacio+' · Impacto esperado: '+e.impacto+' · '+e.acceso,'event-meta'));
+        if(e.descripcion)row.append(eventNode('p',e.descripcion,'event-description'));
+        const actions=eventNode('div','','event-actions'),edit=eventNode('button','Editar','btn btn--secondary');edit.type='button';edit.onclick=()=>editEvent(e);actions.append(edit);
+        if(e.estado!=='cancelado'){const cancel=eventNode('button','Cancelar evento','btn btn--danger-soft');cancel.type='button';cancel.onclick=async()=>{if(eventSaving||!window.confirm('¿Cancelar este evento? Dejará de aparecer en la página de estudiantes.'))return;cancel.disabled=true;try{await fetchAdmin('/api/admin/eventos/'+e.id+'/cancelar',{method:'PATCH'});if(eventEditing===e.id)closeEventEditor();mostrarToast('Evento cancelado.','success');await cargarEventos();}catch(err){if(!(err instanceof AuthExpiredError))mostrarToast(err.message,'error');}finally{cancel.disabled=false;}};actions.append(cancel);}
+        row.append(actions);root.append(row);
+      }
+    }catch(err){if(request===eventRequest&&!(err instanceof AuthExpiredError)){eventEl('event-list-status').textContent='No se pudo consultar la agenda. '+err.message;}}
+  }
+  eventEl('event-new').addEventListener('click',()=>editEvent());
+  eventEl('event-close').addEventListener('click',()=>{if(!eventSaving)closeEventEditor();});
+  eventEl('event-form').addEventListener('submit',async ev=>{
+    ev.preventDefault();if(eventSaving)return;
+    const body={titulo:eventEl('event-title').value.trim(),inicio:eventEl('event-start').value,fin:eventEl('event-end').value,espacio:eventEl('event-place').value,impacto:eventEl('event-impact').value,acceso:eventEl('event-access').value,estado:eventEl('event-state').value,descripcion:eventEl('event-description').value};
+    const error=eventEl('event-error');error.hidden=true;
+    if(body.fin<=body.inicio){error.textContent='El término debe ser posterior al inicio.';error.hidden=false;return;}
+    eventSaving=true;eventEl('event-save').disabled=true;
+    try{await fetchAdmin('/api/admin/eventos'+(eventEditing?'/'+eventEditing:''),{method:eventEditing?'PUT':'POST',body});closeEventEditor();mostrarToast('Evento guardado.','success');await cargarEventos();}
+    catch(err){if(!(err instanceof AuthExpiredError)){error.textContent=err.message;error.hidden=false;}}
+    finally{eventSaving=false;eventEl('event-save').disabled=false;}
+  });
 
   function aplicarTemaGraficas() {
     const style = getComputedStyle(document.documentElement);
