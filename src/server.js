@@ -26,7 +26,7 @@ app.get('/api/health', (req, res) => {
     ok: true,
     modo_bd: USAR_MOCK ? 'mock' : 'postgresql',
     fecha_servidor: new Date().toISOString(),
-    datos_ejemplo: USAR_MOCK && process.env.MOCK_SEED_DATA !== 'false',
+    datos_ejemplo: USAR_MOCK && process.env.MOCK_SEED_DATA === 'true',
   });
 });
 
@@ -93,7 +93,7 @@ if (require.main === module) {
   app.listen(PORT, () => {
     const modoEtiqueta = USAR_MOCK ? 'MOCK (en memoria, sin PostgreSQL)' : 'PostgreSQL';
     console.log(`[monitor-ruido-iot] Servidor escuchando en http://localhost:${PORT} | Modo BD: ${modoEtiqueta}`);
-    if (USAR_MOCK && process.env.MOCK_SEED_DATA === 'false') console.log('[ESP32] Prueba de hardware: memoria vacía, sin lecturas ficticias.');
+    if (USAR_MOCK && process.env.MOCK_SEED_DATA !== 'true') console.log('[ESP32] Prueba de hardware: memoria vacía, sin lecturas ficticias.');
     for (const entries of Object.values(os.networkInterfaces())) for (const address of entries || []) if (address.family === 'IPv4' && !address.internal) console.log('[Red local] http://' + address.address + ':' + PORT);
   });
 }
