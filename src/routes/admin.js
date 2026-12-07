@@ -3,6 +3,7 @@
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const repo = require('../db');
+const { estadoConexion } = require('../db/estadoConexion');
 const { verificarAdminJWT } = require('../middleware/auth');
 const { getAccount, verifyPassword, updateAccount, equal } = require('../security/account');
 const { evaluarYRegistrarAlerta } = require('./iot');
@@ -179,6 +180,7 @@ router.get('/resumen', async (req, res, next) => {
       };
     });
 
+    for (const nodo of nodos) nodo.conexion = estadoConexion(nodo);
     const nodosEnAlerta = nodos.filter((n) => n.en_alerta_ruido).length;
 
     return res.json({
@@ -187,6 +189,7 @@ router.get('/resumen', async (req, res, next) => {
       resumen_global: {
         total_nodos: nodos.length,
         nodos_activos: estadosActivos.length,
+        nodos_en_linea: nodos.filter(n => n.conexion === 'EN_LINEA').length,
         nodos_en_alerta: nodosEnAlerta,
         alertas_pendientes: alertasPendientes.length,
       },
