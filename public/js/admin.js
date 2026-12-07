@@ -487,6 +487,7 @@
       return;
     }
 
+    const p = paletaGraficas();
     estado.chart24h = new window.Chart(el.chart24hCanvas.getContext('2d'), {
       type: 'bar',
       data: {
@@ -496,8 +497,9 @@
             type: 'line',
             label: 'Ruido promedio (0–100)',
             data: promedios,
-            borderColor: '#0284c7',
-            backgroundColor: 'rgba(2, 132, 199, 0.14)',
+            borderColor: p.blueLine,
+            pointBackgroundColor:p.blueLine,pointBorderColor:p.blueLine,
+            backgroundColor: p.blue+'22',
             borderWidth: 2.3,
             tension: 0.3,
             pointRadius: 3,
@@ -507,7 +509,8 @@
             type: 'line',
             label: 'Pico máximo (0–100)',
             data: maximos,
-            borderColor: '#f97316',
+            borderColor:p.orangeLine,
+            pointBackgroundColor:p.orangeLine,pointBorderColor:p.orangeLine,
             backgroundColor: 'transparent',
             borderDash: [5, 4],
             borderWidth: 2,
@@ -519,8 +522,8 @@
             type: 'bar',
             label: 'Lecturas con movimiento (%)',
             data: ocupacion,
-            backgroundColor: 'rgba(99, 102, 241, 0.22)',
-            borderColor: 'rgba(99, 102, 241, 0.45)',
+            backgroundColor:p.movement+'38',
+            borderColor:p.movement,
             borderWidth: 1,
             borderRadius: 4,
             order: 2,
@@ -530,8 +533,10 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
+          colors: { enabled:false },
           legend: {
             position: 'bottom',
             labels: { boxWidth: 12, font: { size: 14 } },
@@ -583,6 +588,7 @@
       return;
     }
 
+    const p = paletaGraficas();
     estado.chart7d = new window.Chart(el.chart7dCanvas.getContext('2d'), {
       type: 'bar',
       data: {
@@ -592,7 +598,7 @@
             type: 'bar',
             label: 'Promedio diario (0–100)',
             data: promedios,
-            backgroundColor: 'rgba(2, 132, 199, 0.72)',
+            backgroundColor:p.blue,borderColor:p.blue,
             borderRadius: 5,
             yAxisID: 'y',
             order: 2,
@@ -601,7 +607,7 @@
             type: 'bar',
             label: 'Pico máximo (0–100)',
             data: maximos,
-            backgroundColor: 'rgba(249, 115, 22, 0.72)',
+            backgroundColor:p.orange,borderColor:p.orange,
             borderRadius: 5,
             yAxisID: 'y',
             order: 1,
@@ -610,8 +616,8 @@
             type: 'line',
             label: 'Total de picos',
             data: picos,
-            borderColor: '#7c3aed',
-            backgroundColor: '#7c3aed',
+            borderColor:p.picos,pointBackgroundColor:p.picos,pointBorderColor:p.picos,
+            backgroundColor:p.picos,
             borderWidth: 2.3,
             tension: 0.25,
             pointRadius: 4,
@@ -623,8 +629,10 @@
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        animation: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
+          colors: { enabled:false },
           legend: {
             position: 'bottom',
             labels: { boxWidth: 12, font: { size: 14 } },
@@ -1445,24 +1453,28 @@
     finally{eventSaving=false;eventEl('event-save').disabled=false;}
   });
 
+  function paletaGraficas() {
+    const style=getComputedStyle(document.documentElement);
+    const get=name=>style.getPropertyValue(name).trim();
+    return {ink:get('--cid-muted'),grid:get('--cid-track'),blue:get('--admin-chart-blue'),orange:get('--admin-chart-orange'),blueLine:get('--admin-chart-blue-line'),orangeLine:get('--admin-chart-orange-line'),picos:get('--admin-chart-picos'),movement:get('--admin-chart-movement')};
+  }
   function aplicarTemaGraficas() {
-    const style = getComputedStyle(document.documentElement);
-    const ink = style.getPropertyValue('--cid-muted').trim();
-    const grid = style.getPropertyValue('--cid-track').trim();
-    const blue = style.getPropertyValue('--cid-blue').trim();
-    const warn = style.getPropertyValue('--cid-chart-peak').trim();
-    const orange = style.getPropertyValue('--cid-orange').trim();
-    const movement = style.getPropertyValue('--cid-chart-movement').trim();
-    if (window.Chart) { window.Chart.defaults.color = ink; window.Chart.defaults.borderColor = grid; }
-    for (const chart of [estado.chart24h, estado.chart7d]) {
-      if (!chart) continue;
-      for (const axis of Object.values(chart.options.scales)) { axis.ticks.color = ink; axis.grid.color = grid; if(axis.title)axis.title.color=ink; }
-      chart.options.plugins.legend.labels.color = ink;
-      const a = chart.data.datasets;
-      a[0].borderColor = blue;
-      a[1].borderColor = warn;
-      if (chart === estado.chart7d) { a[0].backgroundColor=blue; a[1].backgroundColor=orange; a[2].borderColor=ink; a[2].backgroundColor=ink; }
-      if (chart === estado.chart24h) { a[2].borderColor=movement; a[2].backgroundColor=movement+'38'; }
+    const p=paletaGraficas();
+    if(window.Chart){window.Chart.defaults.color=p.ink;window.Chart.defaults.borderColor=p.grid;}
+    for(const chart of [estado.chart24h,estado.chart7d]){
+      if(!chart)continue;
+      const a=chart.data.datasets;
+      if(chart===estado.chart24h){
+        Object.assign(a[0],{borderColor:p.blueLine,backgroundColor:p.blue+'22',pointBackgroundColor:p.blueLine,pointBorderColor:p.blueLine});
+        Object.assign(a[1],{borderColor:p.orangeLine,backgroundColor:'transparent',pointBackgroundColor:p.orangeLine,pointBorderColor:p.orangeLine});
+        Object.assign(a[2],{borderColor:p.movement,backgroundColor:p.movement+'38'});
+      }else{
+        Object.assign(a[0],{borderColor:p.blue,backgroundColor:p.blue});
+        Object.assign(a[1],{borderColor:p.orange,backgroundColor:p.orange});
+        Object.assign(a[2],{borderColor:p.picos,backgroundColor:p.picos,pointBackgroundColor:p.picos,pointBorderColor:p.picos});
+      }
+      for(const axis of Object.values(chart.options.scales)){axis.ticks.color=p.ink;axis.grid.color=p.grid;if(axis.title)axis.title.color=p.ink;}
+      chart.options.plugins.legend.labels.color=p.ink;
       chart.update('none');
     }
   }
