@@ -49,7 +49,7 @@ router.get('/status', async (req, res, next) => {
       intervalo_envio_seg: item.intervalo_envio_seg,
       umbral_ruido_medio: item.umbral_ruido_medio,
       umbral_ruido_alto: item.umbral_ruido_alto,
-      conexion: !item.fecha_hora ? 'SIN_DATOS' : demo ? 'SIMULADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 5000 ? 'DESCONECTADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 2000 ? 'DESACTUALIZADO' : 'EN_LINEA',
+      conexion: !item.fecha_hora ? 'SIN_DATOS' : demo && process.env.MOCK_SEED_DATA !== 'false' ? 'SIMULADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 5000 ? 'DESCONECTADO' : Date.now() - Date.parse(item.fecha_hora) > item.intervalo_envio_seg * 2000 ? 'DESACTUALIZADO' : 'EN_LINEA',
     }));
 
     return res.json({
