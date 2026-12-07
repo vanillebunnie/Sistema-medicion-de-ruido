@@ -21,10 +21,3 @@
   width:45px;height:54px;object-fit:contain;
 }
 @media(max-width:600px){.cid-brand img.upb-emblem,.topbar img.upb-emblem,:root[data-theme="dark"] .cid-brand img.upb-emblem,:root[data-theme="dark"] .topbar img.upb-emblem{width:37px;height:44px}}
-.theme-control{position:relative;display:inline-flex;flex:none;align-items:center}
-.theme-options{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:100;min-width:152px;padding:5px;display:grid;gap:3px;background:var(--cid-surface);border:1px solid var(--cid-track);border-radius:14px;box-shadow:0 8px 24px #0002}
-.theme-options[hidden]{display:none!important}
-.theme-option{display:block;text-align:start;white-space:nowrap;width:100%;min-height:36px;padding:7px 12px;border:0;border-radius:9px;background:transparent;color:var(--cid-ink);font:inherit;font-size:15px;cursor:pointer}
-.theme-option:hover{background:var(--cid-soft)}
-.theme-option[aria-pressed="true"]{background:var(--cid-selected);color:var(--cid-selected-ink);font-weight:650}
-@media(max-width:700px){.theme-option{min-height:44px}}
