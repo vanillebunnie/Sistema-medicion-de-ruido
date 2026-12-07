@@ -14,7 +14,7 @@
        PANTALLA DE ACCESO (LOGIN INTEGRADO)
        ====================================================================== -->
   <main id="login-view" class="login-view">
-    <header class="cid-header login-header"><div class="cid-bar"><div class="cid-brand"><picture class="upb-mark"><source media="(max-width: 600px)" srcset="/upb-compact.svg"><img src="/upb-horizontal.svg" alt="Universidad Politécnica de Bacalar"></picture><div><strong>Administración del CID</strong><small>Universidad Politécnica de Bacalar</small></div></div><button class="theme-button" data-theme-toggle type="button"></button></div></header>
+    <header class="cid-header login-header"><div class="cid-bar"><div class="cid-brand"><img class="upb-emblem" src="/upb-emblem.svg" alt="Emblema de la UPB"><div><strong>Administración del CID</strong><small>Universidad Politécnica de Bacalar</small></div></div><button class="theme-button" data-theme-toggle type="button"></button></div></header>
     <section class="login-card" aria-labelledby="login-title">
       <div class="login-brand">
         <div class="login-icon" aria-hidden="true">
@@ -74,39 +74,21 @@
     <!-- Encabezado técnico y barra de estado -->
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="topbar-title-block">
-          <picture class="upb-mark"><source media="(max-width: 600px)" srcset="/upb-compact.svg"><img class="topbar-logo" src="/upb-horizontal.svg" alt="Universidad Politécnica de Bacalar"></picture>
-          <div>
-            <h1 class="topbar-title">Administración del CID</h1><p class="institution-name">Universidad Politécnica de Bacalar</p>
-            <div class="topbar-status-row">
-              <span id="db-mode-badge" class="mode-badge mode-badge--neutral">Modo: —</span>
-              <span id="sync-time" class="sync-time">Sincronizando…</span>
-              <span id="admin-user-label" class="admin-user-pill"></span>
-            </div>
-          </div>
-        </div>
-
-        <div class="topbar-controls">
-          <label class="node-selector-wrap" for="global-node-select">
-            <span class="node-selector-label">Nodo activo</span>
-            <select id="global-node-select" class="node-select" aria-label="Seleccionar nodo activo"></select>
-          </label>
-
-          <div class="topbar-actions"><button class="theme-button" type="button" data-theme-toggle></button>
-            <button id="btn-refresh" type="button" class="btn btn--ghost" title="Actualizar datos ahora">
-              Actualizar
-            </button>
-            <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost">
-              Vista de usuario ↗
-            </a>
-            <button id="btn-logout" type="button" class="btn btn--danger-soft">
-              Cerrar sesión
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Navegación principal por pestañas -->
+  <div class="topbar-primary">
+    <div class="topbar-title-block"><img class="upb-emblem" src="/upb-emblem.svg" alt="Emblema de la UPB"><div><h1 class="topbar-title">Administración del CID</h1><p class="institution-name">Universidad Politécnica de Bacalar</p></div></div>
+    <div class="topbar-actions">
+      <a href="/" target="_blank" rel="noopener noreferrer" class="btn btn--ghost public-link" title="Abrir vista de usuario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5h6v6m0-6L9 15"/><path d="M19 13v6H5V5h6"/></svg><span>Vista de usuario</span></a>
+      <button class="theme-button" type="button" data-theme-toggle></button>
+      <button id="btn-refresh" type="button" class="btn btn--ghost icon-button" aria-label="Actualizar datos" title="Actualizar datos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6.1 7a7 7 0 0 1 11.6-1L20 12M4 12l2.3 6a7 7 0 0 0 11.6-1"/></svg></button>
+      <button id="btn-logout" type="button" class="btn btn--danger-soft logout-button" aria-label="Cerrar sesión" title="Cerrar sesión"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5m5 5H3m9-9h8v18h-8"/></svg><span>Cerrar sesión</span></button>
+    </div>
+  </div>
+  <div class="topbar-controls">
+    <div class="topbar-status-row"><span id="db-mode-badge" class="mode-badge mode-badge--neutral">Modo: —</span><span id="sync-time" class="sync-time">Sincronizando…</span><span id="admin-user-label" class="admin-user-pill"></span></div>
+    <label class="node-selector-wrap" for="global-node-select"><span class="node-selector-label">Dispositivo</span><select id="global-node-select" class="node-select" aria-label="Seleccionar dispositivo"></select></label>
+  </div>
+</div>
+<!-- Navegación principal por pestañas -->
       <nav class="admin-nav" aria-label="Secciones del panel administrativo">
         <div class="admin-nav-inner" role="tablist">
           <button
@@ -150,7 +132,8 @@
           >
             Historial
           </button>
-        </div>
+        <button type="button" role="tab" class="nav-tab" data-tab="cuenta" aria-selected="false" aria-controls="panel-cuenta">Mi cuenta</button>
+</div>
       </nav>
     </header>
 
@@ -184,7 +167,7 @@
           <div class="block-header">
             <div>
               <h2 id="heading-nodos-vivo" class="block-title">Estado de los dispositivos</h2>
-              <p class="block-subtitle">Haz clic en cualquier tarjeta para seleccionarlo en las gráficas y la tabla de lecturas.</p>
+              <p class="block-subtitle">Selecciona un dispositivo para consultar sus mediciones.</p>
             </div>
           </div>
           <div id="live-nodes-grid" class="nodes-grid"></div>
@@ -260,10 +243,10 @@
               </div>
 
               <div class="field-group">
-                <label for="sim-movimiento">Sensor PIR (ocupación)</label>
+                <label for="sim-movimiento">Sensor PIR (movimiento)</label>
                 <select id="sim-movimiento" name="movimiento">
-                  <option value="true">Ocupado (true)</option>
-                  <option value="false">Vacío (false)</option>
+                  <option value="true">Movimiento detectado</option>
+                  <option value="false">Sin movimiento detectado</option>
                 </select>
               </div>
 
@@ -487,7 +470,16 @@
             No existen lecturas registradas para el nodo seleccionado.
           </div>
         </article>
-      </section>
+      </section><section id="panel-cuenta" class="tab-panel" role="tabpanel" hidden>
+  <section class="surface-card account-card"><h2 class="card-title">Credenciales de acceso</h2><p class="card-subtitle">Modifica tu usuario o contraseña. Al guardar, se cerrarán las sesiones anteriores.</p>
+  <form id="account-form" class="account-form">
+    <div class="field-group"><label for="account-user">Usuario</label><input id="account-user" type="text" autocomplete="username" minlength="3" maxlength="64" required></div>
+    <div class="field-group"><label for="account-current">Contraseña actual</label><input id="account-current" type="password" autocomplete="current-password" required maxlength="1024"></div>
+    <div class="field-group"><label for="account-new">Nueva contraseña (opcional)</label><input id="account-new" type="password" autocomplete="new-password" minlength="12" maxlength="128"><p class="field-help">Usa al menos 12 caracteres. Déjala vacía si solo quieres cambiar el usuario.</p></div>
+    <div class="field-group"><label for="account-confirm">Confirmar nueva contraseña</label><input id="account-confirm" type="password" autocomplete="new-password" maxlength="128"></div>
+    <p id="account-error" class="inline-alert inline-alert--danger" role="alert" hidden></p>
+    <div><button id="account-save" type="submit" class="btn btn--primary">Guardar cambios</button></div>
+  </form></section></section>
     </main>
   </div>
 
