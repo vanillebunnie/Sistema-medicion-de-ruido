@@ -437,7 +437,29 @@ async function atenderAlerta(id) {
   return normalizarAlerta(rows[0] || null);
 }
 
+
+async function listarEventos(publicos=false) {
+  const {rows}=await getPool().query(`SELECT id,titulo,inicio,fin,espacio,impacto,acceso,descripcion,estado FROM eventos_cid
+  WHERE NOT $1::boolean OR (estado='publicado' AND fin>now())
+  ORDER BY inicio ASC,id ASC`,[publicos]);
+  return rows;
+}
+async function crearEvento(e) {
+  const {rows}=await getPool().query(`INSERT INTO eventos_cid(titulo,inicio,fin,espacio,impacto,acceso,descripcion,estado)
+    VALUES($1,$2,$3,$4,$5,$6,$7,$8) RETURNING *`,[e.titulo,e.inicio,e.fin,e.espacio,e.impacto,e.acceso,e.descripcion,e.estado]);
+  return rows[0];
+}
+async function actualizarEvento(id,e) {
+  const {rows}=await getPool().query(`UPDATE eventos_cid SET titulo=$2,inicio=$3,fin=$4,espacio=$5,impacto=$6,acceso=$7,descripcion=$8,estado=$9,actualizado_en=now() WHERE id=$1 RETURNING *`,[id,e.titulo,e.inicio,e.fin,e.espacio,e.impacto,e.acceso,e.descripcion,e.estado]);
+  return rows[0]||null;
+}
+async function cancelarEvento(id) {
+  const {rows}=await getPool().query("UPDATE eventos_cid SET estado='cancelado',actualizado_en=now() WHERE id=$1 RETURNING *",[id]);
+  return rows[0]||null;
+}
+
 module.exports = {
+  listarEventos,crearEvento,actualizarEvento,cancelarEvento,
   obtenerDispositivos,
   obtenerDispositivoPorId,
   obtenerDispositivoPorCodigo,
